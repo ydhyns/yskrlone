@@ -1,0 +1,37 @@
+{
+  "app_name": "YSKR Mandiri",
+  "app_version": "1.0.0",
+  "schema_version": 2,
+  "data_version": "2026.12.22-r1",
+  "released_at": "2026-12-22T19:00:00+07:00",
+  "min_app_version": "1.0.0",
+  "changelog": "Rilis awal kamus offline Bab 1 dan splash screen.",
+  "files": {
+    "kosakata": {
+      "path": "data/kamus_kosakata.json",
+      "hash": "sha256:0000000000000000",
+      "size_kb": 12
+    },
+    "tata_bahasa": {
+      "path": "data/kamus_tata_bahasa.json",
+      "hash": "sha256:0000000000000000",
+      "size_kb": 18
+    },
+    "bank_kalimat": {
+      "path": "data/bank_kalimat.json",
+      "hash": "sha256:0000000000000000",
+      "size_kb": 8
+    }
+  },
+  "chapter_checksum": {
+    "ch01": "a1b2c3d4",
+    "ch02": "e5f6g7h8"
+  },
+  "audio_packages": {
+    "ch01": {
+      "path": "../audio/ch01/audio_ch01.zip",
+      "size_mb": 1.2,
+      "hash": "sha256:0000000000000000"
+    }
+  }
+}
