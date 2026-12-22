@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YSKR Mandiri — Kamus Offline</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    :root {
+      --deep-navy: #0D2256;
+      --dark-navy: #07143A;
+      --metallic-gold: #C5A028;
+      --light-gold: #FAF6E8;
+      --light-slate: #F4F6FA;
+      --soft-border: #D6DCE8;
+      --charcoal: #1E293B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--light-slate) 100%);
+      color: var(--charcoal);
+      overflow: hidden;
+    }
+
+    /* === SHELL UTAMA === */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      background: #FFFFFF;
+      box-shadow: 0 0 36px rgba(13, 34, 86, 0.08);
+    }
+
+    /* === HEADER KECIL STICKY (TIDAK IKUT BERGERAK SAAT SCROLL) === */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--soft-border);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--deep-navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .header-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--metallic-gold);
+    }
+
+    /* === AREA KONTEN TENGAH (SCROLLABLE) === */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 140px;
+      display: flex;
+      flex-direction: column;
+      scroll-behavior: smooth;
+    }
+
+    /* Tampilan Awal (Gaya Gemini / Kimi) */
+    .welcome-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 12px 40px;
+    }
+
+    .welcome-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: contain;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(13, 34, 86, 0.14);
+      border: 1.5px solid var(--metallic-gold);
+      background: var(--deep-navy);
+      padding: 4px;
+    }
+
+    .welcome-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--deep-navy);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .welcome-sub {
+      font-size: 13.5px;
+      color: #64748B;
+      max-width: 280px;
+      line-height: 1.5;
+    }
+
+    /* Area Hasil Pencarian (Muncul saat user kirim kata kunci) */
+    .results-view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-card {
+      background: #FFFFFF;
+      border: 1px solid var(--soft-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(13, 34, 86, 0.04);
+    }
+
+    .result-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .result-word {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--deep-navy);
+    }
+
+    .result-pron {
+      font-size: 12px;
+      color: #64748B;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+
+    .result-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--light-gold);
+      color: var(--deep-navy);
+      border: 1px solid rgba(197, 160, 40, 0.4);
+      white-space: nowrap;
+    }
+
+    .result-meaning {
+      font-size: 14px;
+      color: var(--charcoal);
+      line-height: 1.45;
+    }
+
+    /* === DOCK BAWAH (FLOATING SLIDING MENU + INPUT BAR) === */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 10px 14px 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 28%, #FFFFFF 100%);
+      z-index: 30;
+    }
+
+    /* Floating & Sliding Menu (Di Atas Input Bar) */
+    .sliding-menu {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 4px 10px;
+      scrollbar-width: none;
+    }
+
+    .sliding-menu::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      flex-shrink: 0;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--soft-border);
+      background: #FFFFFF;
+      color: var(--deep-navy);
+      box-shadow: 0 3px 10px rgba(13, 34, 86, 0.08);
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.primary {
+      background: var(--deep-navy);
+      color: #FFFFFF;
+      border-color: var(--deep-navy);
+    }
+
+    /* Input Bar Floating Pill */
+    .input-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--soft-border);
+      box-shadow: 0 8px 24px rgba(13, 34, 86, 0.12);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Tombol Menu Kiri (Kosong dulu sesuai permintaan) */
+    .menu-btn {
+      background: var(--light-slate);
+      color: var(--deep-navy);
+    }
+
+    /* Kolom Ketik */
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      color: var(--charcoal);
+      padding: 6px 4px;
+      min-width: 0;
+    }
+
+    .search-input::placeholder {
+      color: #94A3B8;
+    }
+
+    /* Tombol Kirim Kanan */
+    .send-btn {
+      background: var(--deep-navy);
+      color: var(--light-gold);
+    }
+
+    .send-btn:hover {
+      background: var(--dark-navy);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Header Kecil Sticky -->
+    <header class="app-header">
+      <div class="header-title">
+        <span class="header-dot"></span>
+        YSKR Mandiri
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="main-scroll" id="mainScroll">
+      <!-- Tampilan Awal -->
+      <section class="welcome-view" id="welcomeView">
+        <img
+          src="assets/img/logoyskrubt_high.png"
+          alt="YSKR UBT"
+          class="welcome-logo"
+          onerror="this.style.display='none'"
+        />
+        <h1 class="welcome-title">Mau cari kata apa hari ini?</h1>
+        <p class="welcome-sub">
+          Ketik Hangeul, arti bahasa Indonesia, partikel, atau nomor bab di bawah.
+        </p>
+      </section>
+
+      <!-- Hasil Pencarian -->
+      <section class="results-view" id="resultsView"></section>
+    </main>
+
+    <!-- Dock Bawah: Floating Sliding Menu + Input Bar -->
+    <div class="bottom-dock">
+      <!-- Floating & Sliding Menu (2 Pilihan: Masuk & Daftar) -->
+      <div class="sliding-menu" role="navigation" aria-label="Menu Awal">
+        <button class="pill-btn primary" id="btnMasuk">Masuk</button>
+        <button class="pill-btn" id="btnDaftar">Daftar</button>
+      </div>
+
+      <!-- Input Bar -->
+      <div class="input-bar">
+        <!-- Kiri: Tombol Menu (kosong dulu) -->
+        <button class="icon-btn menu-btn" id="btnMenu" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+
+        <!-- Tengah: Input Pencarian -->
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari kosakata atau tata bahasa..."
+          autocomplete="off"
+        />
+
+        <!-- Kanan: Tombol Kirim -->
+        <button class="icon-btn send-btn" id="btnSend" aria-label="Kirim">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $(function () {
+      // Contoh data sementara (siap diganti fetch dari data/kamus_kosakata.json)
+      const dummyKamus = [
+        { word: '먹다', pron: '[먹따]', type: 'Kosakata', meaning: 'makan' },
+        { word: '보다', pron: '[보다]', type: 'Kosakata', meaning: 'melihat, menonton' },
+        { word: '-이/가', pron: '', type: 'Tata Bahasa', meaning: 'penanda subjek kalimat' }
+      ];
+
+      function lakukanPencarian() {
+        const q = $('#searchInput').val().trim().toLowerCase();
+        if (!q) {
+          $('#resultsView').hide().empty();
+          $('#welcomeView').css('display', 'flex');
+          return;
+        }
+
+        const hasil = dummyKamus.filter(item =>
+          item.word.toLowerCase().includes(q) ||
+          item.meaning.toLowerCase().includes(q) ||
+          item.type.toLowerCase().includes(q)
+        );
+
+        $('#welcomeView').hide();
+        const $res = $('#resultsView').empty().css('display', 'flex');
+
+        if (hasil.length === 0) {
+          $res.append(`
+            <div class="result-card" style="text-align:center; color:#64748B;">
+              Tidak ditemukan hasil untuk "<strong>${$('<div>').text(q).html()}</strong>".
+            </div>
+          `);
+          return;
+        }
+
+        hasil.forEach(item => {
+          $res.append(`
+            <div class="result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-word">${item.word}</span>
+                  ${item.pron ? `<span class="result-pron">${item.pron}</span>` : ''}
+                </div>
+                <span class="result-badge">${item.type}</span>
+              </div>
+              <div class="result-meaning">${item.meaning}</div>
+            </div>
+          `);
+        });
+      }
+
+      // Tombol Kirim & Enter
+      $('#btnSend').on('click', lakukanPencarian);
+      $('#searchInput').on('keypress', function (e) {
+        if (e.which === 13) lakukanPencarian();
+      });
+
+      // Tombol Menu Kiri (kosong dulu sesuai permintaan)
+      $('#btnMenu').on('click', function () {
+        // Siap diisi drawer menu / navigasi nanti
+      });
+
+      // Tombol Floating Menu (Masuk & Daftar)
+      $('#btnMasuk').on('click', function () {
+        // Siap diarahkan ke halaman/modal Masuk
+        window.location.href = 'login.html?tab=masuk';
+      });
+
+      $('#btnDaftar').on('click', function () {
+        // Siap diarahkan ke halaman/modal Daftar
+        window.location.href = 'login.html?tab=daftar';
+      });
+    });
+  </script>
+</body>
+</html>
