@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>YSKR Mandiri — Splash Screen 3D</title>
+  <title>YSKR Mandiri — Splash Screen Aurora</title>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <style>
     :root {
@@ -23,21 +23,92 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(180deg, #040B22 0%, var(--dark-navy) 38%, var(--deep-navy) 72%, #050F2B 100%);
+      background: radial-gradient(circle at 50% 42%, var(--deep-navy) 0%, var(--dark-navy) 78%);
       color: var(--light-gold);
     }
 
-    /* Canvas Permukaan Air & Gelombang 3D Perspektif 45° */
-    #rippleCanvas {
+    /* === LAYER AURORA === */
+    .aurora-bg {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
       z-index: 1;
-      display: block;
+      overflow: hidden;
+      pointer-events: none;
     }
 
-    /* Panggung Tengah */
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.42;
+      mix-blend-mode: screen;
+      will-change: transform, opacity;
+    }
+
+    /* 1. Pita Metallic Gold (#C5A028) */
+    .aurora-1 {
+      width: 70vw;
+      height: 46vh;
+      top: 8%;
+      left: -12%;
+      background: radial-gradient(ellipse at center, rgba(197, 160, 40, 0.72) 0%, rgba(197, 160, 40, 0) 70%);
+      animation: auroraDrift1 11s ease-in-out infinite alternate;
+    }
+
+    /* 2. Pita Light Gold (#FAF6E8) */
+    .aurora-2 {
+      width: 62vw;
+      height: 42vh;
+      top: 22%;
+      right: -14%;
+      background: radial-gradient(ellipse at center, rgba(250, 246, 232, 0.48) 0%, rgba(250, 246, 232, 0) 72%);
+      animation: auroraDrift2 13s ease-in-out infinite alternate;
+    }
+
+    /* 3. Pita Soft Border / Light Slate (#D6DCE8 & #F4F6FA) */
+    .aurora-3 {
+      width: 76vw;
+      height: 50vh;
+      bottom: 4%;
+      left: 14%;
+      background: radial-gradient(ellipse at center, rgba(214, 220, 232, 0.42) 0%, rgba(244, 246, 250, 0.16) 45%, rgba(13, 34, 86, 0) 75%);
+      animation: auroraDrift3 15s ease-in-out infinite alternate;
+    }
+
+    /* 4. Pendaran Emas Halus di Tengah (belakang logo) */
+    .aurora-4 {
+      width: 52vw;
+      height: 36vh;
+      top: 34%;
+      left: 24%;
+      background: radial-gradient(ellipse at center, rgba(197, 160, 40, 0.34) 0%, rgba(250, 246, 232, 0.14) 50%, transparent 78%);
+      animation: auroraPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift1 {
+      0%   { transform: translate(0, 0) rotate(-8deg) scale(1); }
+      50%  { transform: translate(18vw, 8vh) rotate(6deg) scale(1.14); }
+      100% { transform: translate(30vw, -4vh) rotate(14deg) scale(0.95); }
+    }
+
+    @keyframes auroraDrift2 {
+      0%   { transform: translate(0, 0) rotate(10deg) scale(1.05); }
+      50%  { transform: translate(-20vw, 10vh) rotate(-6deg) scale(0.92); }
+      100% { transform: translate(-32vw, -6vh) rotate(-14deg) scale(1.12); }
+    }
+
+    @keyframes auroraDrift3 {
+      0%   { transform: translate(0, 0) rotate(-4deg) scale(1); }
+      50%  { transform: translate(-12vw, -10vh) rotate(8deg) scale(1.18); }
+      100% { transform: translate(14vw, -6vh) rotate(-10deg) scale(0.96); }
+    }
+
+    @keyframes auroraPulse {
+      0%   { opacity: 0.28; transform: scale(0.94); }
+      100% { opacity: 0.52; transform: scale(1.12); }
+    }
+
+    /* === WADAH TENGAH === */
     .stage {
       position: relative;
       z-index: 2;
@@ -49,54 +120,37 @@
       justify-content: center;
       padding: 24px;
       user-select: none;
-      perspective: 900px;
     }
 
-    /* Wadah Logo Mengambang di Atas Air */
-    .floating-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translateY(-34px);
-      animation: floatLogo 3.6s ease-in-out infinite;
-    }
-
-    @keyframes floatLogo {
-      0%, 100% { transform: translateY(-34px); }
-      50%      { transform: translateY(-48px); }
-    }
-
-    /* Liquid Glass Lens (Refraksi + Kemiringan Halus) */
+    /* Liquid Glass Lens */
     .liquid-glass {
       position: relative;
-      width: 164px;
-      height: 164px;
+      width: 168px;
+      height: 168px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       background: radial-gradient(
-        circle at 30% 22%,
-        rgba(255, 255, 255, 0.28) 0%,
+        circle at 30% 24%,
+        rgba(255, 255, 255, 0.24) 0%,
         rgba(255, 255, 255, 0.06) 46%,
-        rgba(13, 34, 86, 0.30) 100%
+        rgba(13, 34, 86, 0.28) 100%
       );
-      backdrop-filter: url(#liquidLens) blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1.5px solid rgba(250, 246, 232, 0.36);
       box-shadow:
-        0 26px 46px rgba(0, 0, 0, 0.50),
-        inset 0 2px 7px rgba(255, 255, 255, 0.50),
-        inset 0 -8px 18px rgba(197, 160, 40, 0.26),
-        0 0 0 1px rgba(197, 160, 40, 0.38);
-      transform: rotateX(10deg);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
+        0 24px 56px rgba(0, 0, 0, 0.45),
+        inset 0 2px 7px rgba(255, 255, 255, 0.45),
+        inset 0 -8px 18px rgba(197, 160, 40, 0.22),
+        0 0 0 1px rgba(197, 160, 40, 0.34);
+      animation: logoFloat 4.2s ease-in-out infinite;
     }
 
-    .liquid-glass:active {
-      transform: rotateX(10deg) scale(0.94);
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-7px); }
     }
 
     .liquid-glass::before {
@@ -104,24 +158,24 @@
       position: absolute;
       inset: 6px;
       border-radius: 50%;
-      border: 1px solid rgba(250, 246, 232, 0.30);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, transparent 44%, rgba(197, 160, 40, 0.16) 100%);
+      border: 1px solid rgba(250, 246, 232, 0.28);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, transparent 45%, rgba(197, 160, 40, 0.14) 100%);
       pointer-events: none;
     }
 
     .logo-img {
-      width: 122px;
-      height: 122px;
+      width: 126px;
+      height: 126px;
       border-radius: 50%;
       object-fit: contain;
       position: relative;
       z-index: 2;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.40));
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
     }
 
     .logo-fallback {
-      width: 122px;
-      height: 122px;
+      width: 126px;
+      height: 126px;
       border-radius: 50%;
       display: none;
       flex-direction: column;
@@ -138,35 +192,14 @@
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
     }
 
-    .logo-fallback .main { font-size: 26px; line-height: 1; }
-    .logo-fallback .sub  { font-size: 14px; color: #FFFFFF; letter-spacing: 2px; margin-top: 2px; }
-    .logo-fallback .tag  { font-size: 7px; color: var(--metallic-gold); letter-spacing: 1.3px; margin-top: 4px; }
-
-    /* Bayangan & Pantulan di Atas Permukaan Air */
-    .water-shadow {
-      position: absolute;
-      width: 150px;
-      height: 36px;
-      border-radius: 50%;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, 62px);
-      background: radial-gradient(ellipse at center, rgba(2, 6, 20, 0.72) 0%, rgba(197, 160, 40, 0.14) 55%, transparent 78%);
-      filter: blur(8px);
-      z-index: 1;
-      pointer-events: none;
-      animation: shadowPulse 3.6s ease-in-out infinite;
-    }
-
-    @keyframes shadowPulse {
-      0%, 100% { transform: translate(-50%, 62px) scale(1);    opacity: 0.90; }
-      50%      { transform: translate(-50%, 62px) scale(0.84); opacity: 0.62; }
-    }
+    .logo-fallback .main { font-size: 28px; line-height: 1; }
+    .logo-fallback .sub  { font-size: 15px; color: #FFFFFF; letter-spacing: 2px; margin-top: 2px; }
+    .logo-fallback .tag  { font-size: 7px; color: var(--metallic-gold); letter-spacing: 1.4px; margin-top: 4px; }
 
     /* Teks Status Emas Minimalis */
     .status-wrap {
       position: fixed;
-      bottom: 48px;
+      bottom: 52px;
       left: 0;
       right: 0;
       z-index: 3;
@@ -179,7 +212,7 @@
       font-weight: 600;
       letter-spacing: 0.6px;
       color: var(--metallic-gold);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.50);
       min-height: 20px;
       transition: opacity 0.25s ease;
     }
@@ -203,36 +236,27 @@
 </head>
 <body>
 
-  <!-- SVG Filter untuk Refraksi Liquid Glass -->
-  <svg width="0" height="0" style="position:absolute">
-    <defs>
-      <filter id="liquidLens" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
-        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" seed="7" result="noise" />
-        <feDisplacementMap in="blur" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
+  <!-- Latar Belakang Aurora (Palet Terang YSKR Mandiri) -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob aurora-1"></div>
+    <div class="aurora-blob aurora-2"></div>
+    <div class="aurora-blob aurora-3"></div>
+    <div class="aurora-blob aurora-4"></div>
+  </div>
 
-  <!-- Canvas Gelombang Air 3D Perspektif 45° -->
-  <canvas id="rippleCanvas"></canvas>
-
-  <!-- Logo Mengambang + Bayangan Permukaan Air -->
+  <!-- Logo Tengah -->
   <main class="stage">
-    <div class="water-shadow"></div>
-    <div class="floating-wrap">
-      <div class="liquid-glass" id="glassLogo" title="Ketuk untuk memicu gelombang 3D">
-        <img
-          id="logoImg"
-          class="logo-img"
-          src="assets/img/logoyskrubt_high.png"
-          alt="Logo YSKR UBT"
-        />
-        <div id="logoFallback" class="logo-fallback">
-          <span class="main">YSKR</span>
-          <span class="sub">UBT</span>
-          <span class="tag">CREATIVE EDUCATION</span>
-        </div>
+    <div class="liquid-glass">
+      <img
+        id="logoImg"
+        class="logo-img"
+        src="assets/img/logoyskrubt_high.png"
+        alt="Logo YSKR UBT"
+      />
+      <div id="logoFallback" class="logo-fallback">
+        <span class="main">YSKR</span>
+        <span class="sub">UBT</span>
+        <span class="tag">CREATIVE EDUCATION</span>
       </div>
     </div>
   </main>
@@ -249,143 +273,7 @@
         $('#logoFallback').css('display', 'flex');
       });
 
-      // === ENGINE GELOMBANG 3D PERSPEKTIF 45° ===
-      const canvas = document.getElementById('rippleCanvas');
-      const ctx = canvas.getContext('2d');
-      let width = 0, height = 0, cx = 0, waterY = 0;
-      let ripples = [];
-      let lastAuto = 0;
-      const TILT_Y = 0.44; // Kemiringan elips untuk perspektif ~45 derajat
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        cx = width / 2;
-        waterY = height / 2 + 78; // Pusat riak tepat di bawah logo yang mengambang
-      }
-
-      function spawnRipple(strength = 1) {
-        ripples.push({
-          radius: 42,
-          speed: 1.05 + Math.random() * 0.28,
-          alpha: 0.62 * strength,
-          phase: Math.random() * Math.PI * 2,
-          freq: 4 + Math.floor(Math.random() * 3),
-          amp: 2.8 + Math.random() * 1.8,
-          width: 2.0 + Math.random() * 0.9
-        });
-      }
-
-      function drawRipple3D(r) {
-        const steps = 110;
-        const maxR = Math.max(width, height) * 0.72;
-        const progress = r.radius / maxR;
-        const fade = Math.max(0, 1 - progress);
-        const baseAlpha = r.alpha * fade * fade;
-        if (baseAlpha <= 0.005) return;
-
-        // Kumpulkan titik-titik elips 3D dengan modulasi gelombang organik
-        const pts = [];
-        for (let i = 0; i <= steps; i++) {
-          const theta = (i / steps) * Math.PI * 2;
-          const sinT = Math.sin(theta); // -1 (belakang) s.d. +1 (depan)
-          const cosT = Math.cos(theta);
-          const wave = Math.sin(theta * r.freq + r.phase) * r.amp * (0.45 + progress * 0.65);
-
-          // Efek perspektif: bagian depan sedikit melebar & naik-turun lebih terasa
-          const depthScale = 0.88 + (sinT + 1) * 0.14;
-          const rx = (r.radius + wave) * depthScale;
-          const ry = rx * TILT_Y;
-          const crestOffset = Math.sin(theta * 3 + r.phase * 1.4) * 2.2 * fade;
-
-          pts.push({
-            x: cx + cosT * rx,
-            y: waterY + sinT * ry - crestOffset,
-            depth: (sinT + 1) * 0.5 // 0 = jauh (belakang), 1 = dekat (depan)
-          });
-        }
-
-        // 1. Bayangan palung gelombang 3D (memberi kesan volume/ketinggian air)
-        ctx.beginPath();
-        pts.forEach((p, i) => {
-          const yShift = p.y + 4.5 + p.depth * 3.5;
-          if (i === 0) ctx.moveTo(p.x, yShift);
-          else ctx.lineTo(p.x, yShift);
-        });
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(2, 6, 20, ${baseAlpha * 0.85})`;
-        ctx.lineWidth = r.width + 3.2;
-        ctx.stroke();
-
-        // 2. Puncak cahaya gelombang dengan gradasi depan (terang emas) & belakang (redup navy-gold)
-        for (let i = 0; i < steps; i++) {
-          const p1 = pts[i];
-          const p2 = pts[i + 1];
-          const segDepth = (p1.depth + p2.depth) * 0.5;
-          const segAlpha = baseAlpha * (0.30 + segDepth * 0.70);
-          const segWidth = r.width * (0.65 + segDepth * 0.75);
-
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = segDepth > 0.62
-            ? `rgba(224, 190, 82, ${segAlpha})`   // Kilau emas terang di sisi depan
-            : `rgba(197, 160, 40, ${segAlpha})`;  // Emas lembut di sisi belakang
-          ctx.lineWidth = segWidth;
-          ctx.stroke();
-        }
-      }
-
-      function animate(now) {
-        ctx.clearRect(0, 0, width, height);
-
-        // Kilau permukaan air di bawah logo (horizon glow)
-        const waterGlow = ctx.createRadialGradient(cx, waterY, 20, cx, waterY, width * 0.62);
-        waterGlow.addColorStop(0, 'rgba(197, 160, 40, 0.20)');
-        waterGlow.addColorStop(0.35, 'rgba(13, 34, 86, 0.16)');
-        waterGlow.addColorStop(1, 'rgba(4, 11, 34, 0)');
-        ctx.save();
-        ctx.translate(cx, waterY);
-        ctx.scale(1, TILT_Y * 1.15);
-        ctx.translate(-cx, -waterY);
-        ctx.fillStyle = waterGlow;
-        ctx.fillRect(cx - width, waterY - width, width * 2, width * 2);
-        ctx.restore();
-
-        if (now - lastAuto > 1400) {
-          spawnRipple(1);
-          lastAuto = now;
-        }
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const r = ripples[i];
-          r.radius += r.speed;
-          r.phase += 0.014;
-          drawRipple3D(r);
-          if (r.radius > Math.max(width, height) * 0.78) {
-            ripples.splice(i, 1);
-          }
-        }
-
-        requestAnimationFrame(animate);
-      }
-
-      $(window).on('resize', resize);
-      resize();
-      spawnRipple(0.85);
-      setTimeout(() => spawnRipple(1.0), 550);
-      requestAnimationFrame(animate);
-
-      $(document).on('click', '#glassLogo, #rippleCanvas', function () {
-        spawnRipple(1.3);
-      });
-
+      // API untuk mengubah status saat proses cek/pasang update dari GitHub
       window.setSplashStatus = function (text) {
         $('#statusText').css('opacity', 0);
         setTimeout(function () {
