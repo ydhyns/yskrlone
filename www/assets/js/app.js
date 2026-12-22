@@ -97,18 +97,29 @@ $(function () {
     }, 140);
   });
 
-  // === 7. ALUR STARTUP: SPLASH -> CEK UPDATE -> HALAMAN KAMUS ===
+  // === 7. SPLASH AURORA + LIQUID GLASS ===
+  $('#splashLogoImg').on('error', function () {
+    $(this).hide();
+    $('#splashLogoFallback').css('display', 'flex');
+  });
+
+  window.setSplashStatus = function (text) {
+    $('#splashStatusText').css('opacity', 0);
+    setTimeout(function () {
+      $('#splashStatusText').text(text).css('opacity', 1);
+    }, 200);
+  };
+
   $('#splashVersionLabel').text('v' + YSKRStorage.getAppVersion());
 
+  // === 8. ALUR STARTUP: SPLASH -> CEK UPDATE -> HALAMAN KAMUS ===
   (async function startFlow() {
-    $('#splashProgressFill').css('width', '20%');
     await YSKRUpdater.checkAndApply((pct, text) => {
-      $('#splashProgressFill').css('width', pct + '%');
-      $('#splashStatusText').text(text);
+      window.setSplashStatus(text);
     });
 
     setTimeout(() => {
       $('#splashScreen').addClass('hide');
-    }, 350);
+    }, 450);
   })();
 });
