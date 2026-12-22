@@ -9,28 +9,38 @@
 </head>
 <body>
 
-  <!-- === SPLASH SCREEN (AKTIF PERTAMA KALI) === -->
+  <!-- === SPLASH SCREEN AURORA + LIQUID GLASS === -->
   <section id="splashScreen" class="splash-screen" aria-label="Layar Pembuka">
-    <div class="splash-logo-wrap">
-      <div class="splash-logo">
+    <!-- Latar Belakang Aurora dari Atas, Kiri, Kanan, dan Bawah -->
+    <div class="aurora-bg" aria-hidden="true">
+      <div class="aurora-ribbon aurora-top"></div>
+      <div class="aurora-ribbon aurora-left"></div>
+      <div class="aurora-ribbon aurora-right"></div>
+      <div class="aurora-ribbon aurora-bottom"></div>
+    </div>
+
+    <!-- Logo Tengah (Liquid Glass Lens) -->
+    <div class="splash-stage">
+      <div class="liquid-glass">
         <img
+          id="splashLogoImg"
+          class="splash-logo-img"
           src="assets/img/logoyskrubt_high.png"
-          alt="YSKR UBT"
-          onerror="this.style.display='none'; this.parentElement.textContent='YSKR';"
+          alt="Logo YSKR UBT"
         />
+        <div id="splashLogoFallback" class="splash-logo-fallback">
+          <span class="main">YSKR</span>
+          <span class="sub">UBT</span>
+          <span class="tag">CREATIVE EDUCATION</span>
+        </div>
       </div>
     </div>
-    <h1 class="splash-title">YSKR Mandiri</h1>
-    <p class="splash-subtitle">Kamus Offline &amp; Latihan EPS-TOPIK</p>
 
-    <div class="splash-status-box">
-      <div class="splash-progress-bg">
-        <div class="splash-progress-fill" id="splashProgressFill"></div>
-      </div>
-      <div class="splash-status-text" id="splashStatusText">Menyiapkan aplikasi...</div>
+    <!-- Teks Status Emas Minimalis -->
+    <div class="splash-status-wrap">
+      <p id="splashStatusText" class="splash-status-text dots">Memeriksa pembaruan</p>
+      <div class="splash-version" id="splashVersionLabel">v1.0.0</div>
     </div>
-
-    <div class="splash-version" id="splashVersionLabel">v1.0.0</div>
   </section>
 
   <!-- === OVERLAY & DRAWER MENU USER === -->
