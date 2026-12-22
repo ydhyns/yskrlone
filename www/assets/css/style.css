@@ -60,20 +60,15 @@ html, body {
   transition: background 0.25s ease, color 0.25s ease;
 }
 
-/* === SPLASH SCREEN === */
+/* === SPLASH SCREEN AURORA + LIQUID GLASS === */
 .splash-screen {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: radial-gradient(circle at 50% 30%, #163375 0%, var(--dark-navy) 72%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  text-align: center;
-  color: #FFFFFF;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0D2256 0%, #050E29 72%, #030818 100%);
+  color: var(--light-gold);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
 }
 
 .splash-screen.hide {
@@ -82,79 +77,238 @@ html, body {
   pointer-events: none;
 }
 
-.splash-logo-wrap {
-  margin-bottom: 18px;
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.splash-logo {
-  width: 88px;
-  height: 88px;
+.aurora-ribbon {
+  position: absolute;
   border-radius: 50%;
-  background: var(--deep-navy);
-  border: 2.5px solid var(--metallic-gold);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(197, 160, 40, 0.22);
+  filter: blur(52px);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+/* 1. Menyapu dari ATAS (Light Gold terang + Metallic Gold) */
+.aurora-top {
+  width: 95vw;
+  height: 44vh;
+  top: -22vh;
+  left: -10vw;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(250, 246, 232, 0.85) 0%,
+    rgba(197, 160, 40, 0.78) 42%,
+    rgba(197, 160, 40, 0) 72%
+  );
+  opacity: 0.78;
+  animation: sweepTop 9.5s ease-in-out infinite alternate;
+}
+
+/* 2. Menyapu dari KIRI (Metallic Gold pekat & cerah) */
+.aurora-left {
+  width: 68vw;
+  height: 70vh;
+  top: 10vh;
+  left: -34vw;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(229, 193, 74, 0.88) 0%,
+    rgba(197, 160, 40, 0.62) 48%,
+    rgba(13, 34, 86, 0) 75%
+  );
+  opacity: 0.72;
+  animation: sweepLeft 11s ease-in-out infinite alternate;
+}
+
+/* 3. Menyapu dari KANAN (Light Slate & Soft Border biru-putih terang) */
+.aurora-right {
+  width: 72vw;
+  height: 68vh;
+  top: 18vh;
+  right: -36vw;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(244, 246, 250, 0.82) 0%,
+    rgba(214, 220, 232, 0.56) 46%,
+    rgba(13, 34, 86, 0) 76%
+  );
+  opacity: 0.68;
+  animation: sweepRight 12.5s ease-in-out infinite alternate;
+}
+
+/* 4. Menyapu dari BAWAH (Kombinasi Light Gold & Soft Border) */
+.aurora-bottom {
+  width: 105vw;
+  height: 46vh;
+  bottom: -24vh;
+  right: -12vw;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(250, 246, 232, 0.75) 0%,
+    rgba(197, 160, 40, 0.58) 40%,
+    rgba(214, 220, 232, 0.25) 60%,
+    rgba(7, 20, 58, 0) 78%
+  );
+  opacity: 0.74;
+  animation: sweepBottom 10.5s ease-in-out infinite alternate;
+}
+
+@keyframes sweepTop {
+  0%   { transform: translate(0, 0) rotate(-10deg) scale(1); }
+  50%  { transform: translate(22vw, 18vh) rotate(6deg) scale(1.12); }
+  100% { transform: translate(-8vw, 10vh) rotate(-4deg) scale(0.95); }
+}
+
+@keyframes sweepLeft {
+  0%   { transform: translate(0, -6vh) rotate(12deg) scale(1); }
+  50%  { transform: translate(28vw, 14vh) rotate(-8deg) scale(1.16); }
+  100% { transform: translate(12vw, -12vh) rotate(6deg) scale(0.94); }
+}
+
+@keyframes sweepRight {
+  0%   { transform: translate(0, 8vh) rotate(-12deg) scale(1.04); }
+  50%  { transform: translate(-30vw, -12vh) rotate(10deg) scale(1.15); }
+  100% { transform: translate(-14vw, 10vh) rotate(-6deg) scale(0.92); }
+}
+
+@keyframes sweepBottom {
+  0%   { transform: translate(0, 0) rotate(8deg) scale(1); }
+  50%  { transform: translate(-24vw, -16vh) rotate(-8deg) scale(1.14); }
+  100% { transform: translate(10vw, -8vh) rotate(5deg) scale(0.96); }
+}
+
+.splash-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  user-select: none;
+}
+
+.liquid-glass {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  color: var(--metallic-gold);
-  font-size: 16px;
-  overflow: hidden;
+  background: radial-gradient(
+    circle at 30% 24%,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(7, 20, 58, 0.42) 100%
+  );
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  border: 1.5px solid rgba(250, 246, 232, 0.55);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    inset 0 2px 8px rgba(255, 255, 255, 0.55),
+    inset 0 -8px 18px rgba(197, 160, 40, 0.30),
+    0 0 0 1px rgba(197, 160, 40, 0.45);
+  animation: logoFloat 4.2s ease-in-out infinite;
 }
 
-.splash-logo img {
-  width: 100%;
-  height: 100%;
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 246, 232, 0.36);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.30) 0%, transparent 45%, rgba(197, 160, 40, 0.18) 100%);
+  pointer-events: none;
+}
+
+.splash-logo-img {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
   object-fit: contain;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
 }
 
-.splash-title {
-  font-size: 24px;
+.splash-logo-fallback {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #153175 0%, #07143A 100%);
+  border: 2.5px solid var(--metallic-gold);
+  color: var(--metallic-gold);
   font-weight: 800;
-  letter-spacing: 0.4px;
-  color: #FFFFFF;
+  letter-spacing: 1px;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
 }
 
-.splash-subtitle {
-  font-size: 12.5px;
-  color: rgba(250, 246, 232, 0.8);
-  margin-top: 4px;
-}
+.splash-logo-fallback .main { font-size: 28px; line-height: 1; }
+.splash-logo-fallback .sub  { font-size: 15px; color: #FFFFFF; letter-spacing: 2px; margin-top: 2px; }
+.splash-logo-fallback .tag  { font-size: 7px; color: var(--metallic-gold); letter-spacing: 1.4px; margin-top: 4px; }
 
-.splash-status-box {
-  margin-top: 34px;
-  width: 220px;
-}
-
-.splash-progress-bg {
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-}
-
-.splash-progress-fill {
-  width: 12%;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--metallic-gold);
-  transition: width 0.35s ease;
+.splash-status-wrap {
+  position: fixed;
+  bottom: 48px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  pointer-events: none;
 }
 
 .splash-status-text {
-  margin-top: 10px;
-  font-size: 11.5px;
-  color: #FAF6E8;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--light-gold);
+  text-shadow: 0 2px 14px rgba(7, 20, 58, 0.90), 0 0 8px rgba(197, 160, 40, 0.65);
+  min-height: 20px;
+  transition: opacity 0.25s ease;
 }
 
 .splash-version {
-  position: absolute;
-  bottom: 20px;
+  margin-top: 8px;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(250, 246, 232, 0.55);
   letter-spacing: 0.5px;
+}
+
+.dots::after {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  text-align: left;
+  animation: dotPulse 1.4s steps(4, end) infinite;
+}
+
+@keyframes dotPulse {
+  0%   { content: ""; }
+  25%  { content: "."; }
+  50%  { content: ".."; }
+  75%  { content: "..."; }
+  100% { content: ""; }
 }
 
 /* === SHELL UTAMA === */
