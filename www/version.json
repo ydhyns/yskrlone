@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "dataVersion": "2026.12.21-r1",
+  "bundleUrl": "https://github.com/ydhyns/yskr-mandiri/releases/latest/download/dist.zip",
+  "kamusUrl": "https://ydhyns.github.io/yskr-mandiri/data/kamus_kosakata.json",
+  "notes": "Rilis awal YSKR Mandiri Kamus Offline + OTA Capgo"
+}
