@@ -2,627 +2,802 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>YSKR UBT — KAMUS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <title>YSKR Mandiri — Kamus Offline</title>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
   <style>
-    /* =========================================
-       1. VARIABEL WARNA & DARK MODE
-       ========================================= */
     :root {
-      --bg-page: #F4F6FA;
-      --bg-surface: #FFFFFF;
-      --bg-elevated: #F8FAFC;
-      --text-main: #0D2256;
-      --text-body: #1E293B;
-      --text-muted: #64748B;
-      --border-color: #D6DCE8;
-      --navy: #0D2256;
-      --navy-dark: #07143A;
-      --gold: #C5A028;
-      --gold-light: #FAF6E8;
+      --deep-navy: #0D2256;
+      --dark-navy: #07143A;
+      --metallic-gold: #C5A028;
+      --light-gold: #FAF6E8;
+      --light-slate: #F4F6FA;
+      --soft-border: #D6DCE8;
+      --charcoal: #1E293B;
+      --bg-page-top: #FFFFFF;
+      --bg-shell: #FFFFFF;
+      --header-bg: rgba(255, 255, 255, 0.65);
+      --footer-bg: rgba(190, 210, 245, 0.42);
+      --keypad-bg: rgba(244, 246, 250, 0.96);
       --key-bg: #FFFFFF;
-      --key-shadow: 0 2px 0 rgba(13, 34, 86, 0.14);
-      --footer-grad: linear-gradient(90deg, #07143A 0%, #0D2256 48%, #244594 82%, #3D62B8 100%);
+      --logo-size: 42px;
     }
 
     [data-theme="dark"] {
-      --bg-page: #050B1C;
-      --bg-surface: #0D1733;
-      --bg-elevated: #142247;
-      --text-main: #F1F5F9;
-      --text-body: #E2E8F0;
-      --text-muted: #94A3B8;
-      --border-color: #243563;
-      --gold-light: rgba(197, 160, 40, 0.16);
+      --bg-page-top: #050B1C;
+      --bg-shell: #0B142C;
+      --light-slate: #132042;
+      --soft-border: #243563;
+      --charcoal: #E2E8F0;
+      --light-gold: rgba(197, 160, 40, 0.16);
+      --header-bg: rgba(7, 20, 58, 0.78);
+      --footer-bg: rgba(7, 20, 58, 0.68);
+      --keypad-bg: rgba(11, 20, 44, 0.98);
       --key-bg: #17264D;
-      --key-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
-      --footer-grad: linear-gradient(90deg, #030712 0%, #0B193D 50%, #1B3675 85%, #C5A028 100%);
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: 'Inter', 'Noto Sans KR', sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-body);
-      height: 100dvh;
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-page-top) 0%, var(--light-slate) 100%);
+      color: var(--charcoal);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* === SHELL UTAMA === */
+    .app-shell {
       display: flex;
       flex-direction: column;
+      width: 100%;
+      max-width: 560px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg-shell);
+      box-shadow: 0 0 36px rgba(13, 34, 86, 0.08);
       overflow: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background 0.25s ease;
     }
 
-    /* =========================================
-       2. HEADER (DENGAN PENANDA HALAMAN "KAMUS")
-       ========================================= */
+    /* === HEADER FROSTED GLASS === */
     .app-header {
-      background: var(--bg-surface);
-      border-bottom: 1.5px solid var(--border-color);
-      padding: 10px 14px;
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      height: var(--logo-size);
+      padding: 0 12px 0 0;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
-      z-index: 30;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--soft-border);
     }
 
-    .header-left {
-      display: flex;
+    .logo-menu-trigger {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .logo-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 20%, #16367A, #07143A);
-      border: 2px solid var(--gold);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 9px;
-      line-height: 1.05;
-      letter-spacing: 0.4px;
-    }
-
-    .menu-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: none;
+      gap: 2px;
+      height: var(--logo-size);
+      padding: 0 8px 0 0;
       background: transparent;
-      color: var(--text-main);
-      font-size: 20px;
-      font-weight: 800;
+      border: none;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .logo-menu-trigger:active { opacity: 0.72; }
+
+    .logo-circle {
+      width: var(--logo-size);
+      height: var(--logo-size);
+      border-radius: 50%;
+      border: 1.5px solid var(--metallic-gold);
+      background: var(--deep-navy);
+      padding: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(13, 34, 86, 0.18);
     }
 
-    .menu-btn:hover { background: var(--bg-elevated); }
-
-    .header-page-title {
-      flex: 1;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 1.6px;
-      color: var(--text-main);
-      text-transform: uppercase;
-      background: var(--gold-light);
-      border: 1px solid rgba(197, 160, 40, 0.45);
-      padding: 6px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: contain;
     }
 
-    .status-pill {
+    .dots-icon {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      flex-shrink: 0;
+      justify-content: center;
+      color: var(--deep-navy);
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
+    [data-theme="dark"] .dots-icon { color: var(--metallic-gold); }
+
+    .conn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--deep-navy);
+      background: rgba(250, 246, 232, 0.78);
+      border: 1px solid rgba(197, 160, 40, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    [data-theme="dark"] .conn-status {
+      color: #F1F5F9;
+      background: rgba(197, 160, 40, 0.18);
+    }
+
+    .conn-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #10B981;
     }
 
-    .settings-popover {
-      position: absolute;
-      top: 62px;
-      left: 14px;
-      width: 240px;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--gold);
-      border-radius: 16px;
-      padding: 12px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-      z-index: 50;
+    .conn-status.offline .conn-dot { background: #94A3B8; }
+
+    /* === DRAWER MENU SAMPING (PROFIL USER + SETTING MODE GELAP) === */
+    .drawer-overlay {
       display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 20, 58, 0.42);
+      z-index: 60;
+      backdrop-filter: blur(2px);
     }
 
-    .settings-popover.open { display: block; }
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--bg-shell);
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 0 32px rgba(7, 20, 58, 0.22);
+    }
 
-    .settings-title {
-      font-size: 11px;
+    .drawer-panel.open { transform: translateX(0); }
+
+    .drawer-user-card {
+      background: linear-gradient(135deg, var(--deep-navy) 0%, var(--dark-navy) 100%);
+      color: #FFFFFF;
+      padding: 24px 18px 20px;
+      border-bottom: 2px solid var(--metallic-gold);
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .user-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #FAF6E8;
+      color: var(--deep-navy);
+      border: 2px solid var(--metallic-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
       font-weight: 800;
-      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .user-info { min-width: 0; flex: 1; }
+
+    .user-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-handle {
+      font-size: 12px;
+      color: rgba(250, 246, 232, 0.78);
+    }
+
+    .level-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+      color: #FAF6E8;
+      font-weight: 600;
+    }
+
+    .exp-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .exp-bar-fill {
+      width: 35%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--metallic-gold);
+    }
+
+    .drawer-body {
+      flex: 1;
+      padding: 14px;
+      font-size: 13px;
+      color: #64748B;
+      overflow-y: auto;
+    }
+
+    [data-theme="dark"] .drawer-body { color: #94A3B8; }
+
+    .drawer-setting-group {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--soft-border);
+    }
+
+    .drawer-setting-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--deep-navy);
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       margin-bottom: 8px;
     }
 
-    .theme-option {
+    [data-theme="dark"] .drawer-setting-title { color: var(--metallic-gold); }
+
+    .theme-btn {
       width: 100%;
       text-align: left;
-      padding: 9px 10px;
-      margin-bottom: 5px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-elevated);
-      color: var(--text-body);
-      font-size: 12px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 9px;
+      border: 1px solid var(--soft-border);
+      background: var(--light-slate);
+      color: var(--charcoal);
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-    }
-
-    .theme-option.active {
-      border-color: var(--gold);
-      background: var(--gold-light);
-      color: var(--text-main);
-      font-weight: 800;
-    }
-
-    /* =========================================
-       3. AREA KONTEN UTAMA
-       ========================================= */
-    .main-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 14px;
     }
 
-    .hero-greeting {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text-main);
-      text-align: center;
-      margin-top: 8px;
+    .theme-btn.active {
+      border-color: var(--metallic-gold);
+      background: var(--light-gold);
+      color: var(--deep-navy);
     }
 
-    .auth-actions {
-      display: flex;
-      gap: 10px;
-    }
+    [data-theme="dark"] .theme-btn.active { color: #FAF6E8; }
 
-    .btn-pill-gold {
-      padding: 8px 22px;
-      border-radius: 999px;
-      border: 1.5px solid var(--gold);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 700;
+    .drawer-close-btn {
+      margin: 12px 14px 16px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--soft-border);
+      background: var(--light-slate);
+      color: var(--deep-navy);
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .result-preview {
+    [data-theme="dark"] .drawer-close-btn { color: #F1F5F9; }
+
+    /* === AREA KONTEN TENGAH === */
+    .main-scroll {
+      flex: 1;
       width: 100%;
-      max-width: 440px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .result-preview strong {
-      color: var(--text-main);
-      font-family: 'Noto Sans KR', sans-serif;
-      font-size: 16px;
-    }
-
-    /* =========================================
-       4. INPUT BAR (DI ATAS KEYPAD HANGUL)
-       ========================================= */
-    .bottom-dock {
-      background: var(--bg-page);
-      flex-shrink: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 20px;
       display: flex;
       flex-direction: column;
+      overflow-anchor: none;
+    }
+
+    .welcome-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 16px 24px;
+    }
+
+    .welcome-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--deep-navy);
+      line-height: 1.3;
+    }
+
+    [data-theme="dark"] .welcome-title { color: #F1F5F9; }
+
+    .results-view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .result-card {
+      width: 100%;
+      background: var(--bg-shell);
+      border: 1px solid var(--soft-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(13, 34, 86, 0.04);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .result-word {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--deep-navy);
+    }
+
+    [data-theme="dark"] .result-word { color: #F1F5F9; }
+
+    .result-pron {
+      font-size: 12px;
+      color: #64748B;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+
+    .result-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--light-gold);
+      color: var(--deep-navy);
+      border: 1px solid rgba(197, 160, 40, 0.4);
+      white-space: nowrap;
+    }
+
+    [data-theme="dark"] .result-badge { color: #FAF6E8; }
+
+    .result-meaning {
+      font-size: 14px;
+      color: var(--charcoal);
+      line-height: 1.45;
+    }
+
+    /* === FLOATING MENU === */
+    .sliding-menu-wrap {
+      flex-shrink: 0;
+      padding: 4px 14px 6px;
+      background: transparent;
       z-index: 25;
     }
 
-    .input-bar-wrap {
-      padding: 10px 12px;
-      background: var(--bg-surface);
-      border-top: 1px solid var(--border-color);
+    .sliding-menu {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .sliding-menu::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      flex-shrink: 0;
+      padding: 7px 22px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--deep-navy);
+      border: 1.5px solid var(--metallic-gold);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    [data-theme="dark"] .pill-btn { color: #F1F5F9; }
+
+    .pill-btn:hover,
+    .pill-btn:active,
+    .pill-btn.is-active {
+      background: rgba(13, 34, 86, 0.22);
+      transform: scale(0.96);
+    }
+
+    /* === FOOTER BLUR BIRU MUDA TRANSPARAN + INPUT BAR PUTIH === */
+    .input-footer {
+      flex-shrink: 0;
+      width: 100%;
+      padding: 8px 12px 12px;
+      background: var(--footer-bg);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-top: 1px solid rgba(13, 34, 86, 0.12);
+      z-index: 30;
     }
 
     .input-bar {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg-elevated);
-      border: 1.5px solid var(--border-color);
-      border-radius: 999px;
-      padding: 6px 8px 6px 6px;
-      transition: border-color 0.2s;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: 24px;
+      background: var(--key-bg);
+      border: 1px solid var(--soft-border);
+      box-shadow: 0 4px 16px rgba(13, 34, 86, 0.10);
     }
 
-    .input-bar:focus-within {
-      border-color: var(--gold);
-    }
-
-    .btn-hangul-toggle {
-      width: 42px;
-      height: 42px;
+    .icon-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: 2px solid var(--gold);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-family: 'Noto Sans KR', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.2s ease;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
 
-    .btn-hangul-toggle.active {
-      background: var(--navy);
-      color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(197, 160, 40, 0.25);
+    .icon-btn:active { transform: scale(0.92); }
+
+    .keypad-btn {
+      background: var(--light-slate);
+      color: var(--deep-navy);
+      font-size: 13px;
+      font-weight: 800;
     }
 
-    #searchInput {
+    [data-theme="dark"] .keypad-btn { color: #F1F5F9; }
+
+    .keypad-btn.active {
+      background: var(--light-gold);
+      border: 1px solid var(--metallic-gold);
+      color: var(--deep-navy);
+    }
+
+    [data-theme="dark"] .keypad-btn.active { color: var(--metallic-gold); }
+
+    .search-input {
       flex: 1;
       border: none;
-      background: transparent;
-      color: var(--text-main);
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 17px;
-      font-weight: 600;
       outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--charcoal);
+      padding: 8px 4px;
       min-width: 0;
+      max-height: 100px;
+      resize: none;
+      overflow-y: auto;
     }
 
-    #searchInput::placeholder {
-      color: var(--text-muted);
-      font-weight: 400;
-      font-size: 14px;
+    .search-input::placeholder { color: #94A3B8; }
+
+    .send-btn {
+      background: var(--deep-navy);
+      color: #FAF6E8;
     }
 
-    .btn-submit {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: none;
-      background: var(--navy);
-      color: #FFFFFF;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .send-btn:hover { background: var(--dark-navy); }
 
-    /* =========================================
-       5. KEYPAD HANGUL & SIMBOL (DI BAWAH INPUT BAR)
-       ========================================= */
-    .hangul-keyboard {
+    /* === KEYPAD KOREA MINI (DI BAWAH INPUT BAR) === */
+    .ko-keypad {
       display: none;
-      background: var(--bg-elevated);
-      border-top: 1px solid var(--border-color);
+      flex-shrink: 0;
+      background: var(--keypad-bg);
+      border-top: 1px solid var(--soft-border);
       padding: 8px 6px 10px;
+      z-index: 35;
       user-select: none;
     }
 
-    .hangul-keyboard.open {
-      display: block;
-    }
+    .ko-keypad.open { display: block; }
 
-    .kb-row {
+    .ko-row {
       display: flex;
       justify-content: center;
       gap: 4px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .kb-row:last-child { margin-bottom: 0; }
+    .ko-row:last-child { margin-bottom: 0; }
 
-    .kb-key {
+    .ko-key {
       flex: 1;
-      height: 44px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
+      max-width: 44px;
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid var(--soft-border);
       background: var(--key-bg);
-      color: var(--text-main);
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      box-shadow: var(--key-shadow);
+      color: var(--deep-navy);
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.06s ease, background 0.1s;
+      box-shadow: 0 1px 2px rgba(13, 34, 86, 0.08);
     }
 
-    .kb-key:active {
-      transform: translateY(2px);
-      background: var(--gold-light);
+    [data-theme="dark"] .ko-key { color: #F1F5F9; }
+
+    .ko-key:active {
+      background: var(--light-gold);
+      border-color: var(--metallic-gold);
     }
 
-    .kb-key.action-navy {
-      background: var(--navy);
-      color: #FFFFFF;
-      border-color: var(--navy);
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
+    .ko-key.wide {
+      max-width: 140px;
+      flex: 2.4;
+      font-size: 12.5px;
     }
 
-    .kb-key.symbol-toggle {
-      flex: 1.25;
-      font-size: 14px;
-      font-weight: 800;
-      background: var(--gold-light);
-      color: var(--text-main);
-      border-color: var(--gold);
-    }
-
-    .kb-key.symbol-toggle.active {
-      background: var(--gold);
-      color: var(--navy-dark);
-    }
-
-    .kb-key.wide {
-      flex: 2.6;
-      font-family: 'Inter', sans-serif;
+    .ko-key.symbol-btn {
+      max-width: 54px;
+      background: var(--light-gold);
+      border-color: var(--metallic-gold);
       font-size: 13px;
+      font-weight: 700;
     }
 
-    .kb-key.shift-active {
-      background: var(--gold);
-      color: var(--navy-dark);
-      border-color: var(--gold);
+    .ko-key.symbol-btn.active {
+      background: var(--metallic-gold);
+      color: var(--dark-navy);
     }
 
-    /* =========================================
-       6. FOOTER GRADASI (PEKAT KE CERAH)
-       ========================================= */
-    .app-footer {
-      background: var(--footer-grad);
-      color: #FFFFFF;
-      text-align: center;
-      padding: 10px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      flex-shrink: 0;
-      border-top: 1.5px solid rgba(197, 160, 40, 0.65);
+    .ko-key.shift-active {
+      background: var(--metallic-gold);
+      color: var(--dark-navy);
+      border-color: var(--metallic-gold);
+    }
+
+    .ko-key.action {
+      background: var(--deep-navy);
+      color: #FAF6E8;
+      border-color: var(--deep-navy);
+      max-width: 52px;
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="app-header">
-    <div class="header-left">
-      <div class="logo-badge">
-        <span>YSKR</span>
-        <span>UBT</span>
+  <!-- Overlay & Drawer Menu User -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer-panel" id="drawerPanel" aria-label="Menu Pengguna">
+    <div class="drawer-user-card">
+      <div class="user-row">
+        <div class="user-avatar" id="userAvatar">YS</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Tamu Offline</div>
+          <div class="user-handle" id="userHandle">@belum_masuk</div>
+        </div>
       </div>
-      <button type="button" class="menu-btn" id="btnMenu" aria-label="Menu">⋮</button>
+      <div class="level-meta">
+        <span id="userLevel">Level • Rank F</span>
+        <span id="userExp">520 / 1.500 EXP</span>
+      </div>
+      <div class="exp-bar-bg">
+        <div class="exp-bar-fill" id="expBarFill"></div>
+      </div>
     </div>
 
-    <div class="header-page-title" id="activePageTitle">KAMUS</div>
+    <div class="drawer-body">
+      Silakan masuk atau daftar untuk menyinkronkan progres, streak, dan EXP ke semua perangkat.
 
-    <div class="status-pill">
-      <span class="status-dot"></span>
-      <span>Online</span>
+      <!-- Setting Mode Gelap di Menu Utama -->
+      <div class="drawer-setting-group">
+        <div class="drawer-setting-title">Setting • Tampilan</div>
+        <button type="button" class="theme-btn" data-mode="light"><span>☀️ Terang</span><span class="chk"></span></button>
+        <button type="button" class="theme-btn" data-mode="dark"><span>🌙 Gelap</span><span class="chk"></span></button>
+        <button type="button" class="theme-btn" data-mode="system"><span>📱 Ikuti Sistem HP</span><span class="chk"></span></button>
+      </div>
     </div>
 
-    <!-- Popover Pengaturan Tema / Mode Malam -->
-    <div class="settings-popover" id="settingsPopover">
-      <div class="settings-title">Mode Tampilan</div>
-      <button type="button" class="theme-option" data-mode="light">
-        <span>☀️ Terang (Manual)</span>
-        <span class="check"></span>
+    <button class="drawer-close-btn" id="btnCloseDrawer">Tutup Menu</button>
+  </aside>
+
+  <div class="app-shell">
+    <!-- Header Frosted Glass -->
+    <header class="app-header">
+      <button class="logo-menu-trigger" id="btnLogoMenu" aria-label="Buka menu pengguna">
+        <span class="logo-circle">
+          <img
+            src="assets/img/logoyskrubt_high.png"
+            alt="YSKR UBT"
+            onerror="this.style.display='none'"
+          />
+        </span>
+        <span class="dots-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.2"></circle>
+            <circle cx="12" cy="12" r="2.2"></circle>
+            <circle cx="12" cy="19" r="2.2"></circle>
+          </svg>
+        </span>
       </button>
-      <button type="button" class="theme-option" data-mode="dark">
-        <span>🌙 Malam (Manual)</span>
-        <span class="check"></span>
-      </button>
-      <button type="button" class="theme-option" data-mode="time">
-        <span>🕒 Ikuti Jam (18:00–06:00)</span>
-        <span class="check"></span>
-      </button>
-      <button type="button" class="theme-option" data-mode="system">
-        <span>📱 Ikuti Sistem HP</span>
-        <span class="check"></span>
-      </button>
-    </div>
-  </header>
 
-  <!-- KONTEN UTAMA -->
-  <main class="main-area">
-    <h1 class="hero-greeting">Halo, mau belajar apa?</h1>
-    <div class="auth-actions">
-      <button type="button" class="btn-pill-gold">Masuk</button>
-      <button type="button" class="btn-pill-gold">Daftar</button>
+      <div class="conn-status" id="connStatus">
+        <span class="conn-dot"></span>
+        <span id="connText">Online</span>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="main-scroll" id="mainScroll">
+      <section class="welcome-view" id="welcomeView">
+        <h1 class="welcome-title">Halo, mau belajar apa?</h1>
+      </section>
+      <section class="results-view" id="resultsView"></section>
+    </main>
+
+    <!-- Floating Menu (Bening + Tepi Emas) -->
+    <div class="sliding-menu-wrap">
+      <div class="sliding-menu" role="navigation" aria-label="Menu Awal">
+        <button class="pill-btn" id="btnMasuk">Masuk</button>
+        <button class="pill-btn" id="btnDaftar">Daftar</button>
+      </div>
     </div>
 
-    <div class="result-preview" id="outputPreview">
-      Tekan tombol <strong>한</strong> sekali untuk mengaktifkan keypad Hangul, tekan lagi untuk menonaktifkannya. Tekan <strong>!?</strong> untuk angka &amp; tanda baca.
-    </div>
-  </main>
-
-  <!-- DOCK BAWAH: INPUT BAR DI ATAS, KEYPAD DI BAWAH -->
-  <div class="bottom-dock">
-    <div class="input-bar-wrap">
+    <!-- Footer Blur Biru Muda Transparan + Input Bar Putih -->
+    <footer class="input-footer">
       <div class="input-bar">
-        <button type="button" class="btn-hangul-toggle active" id="btnHangulToggle" title="Aktif/Nonaktifkan Keypad Hangul">한</button>
-        <input
-          type="text"
+        <button class="icon-btn keypad-btn" id="btnKoKeypad" title="Keypad Korea" aria-label="Buka keypad Korea">한</button>
+        <textarea
           id="searchInput"
-          placeholder="Ketik kosakata Hangul..."
+          class="search-input"
+          rows="1"
+          placeholder="Cari kosakata atau tata bahasa..."
           autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-        />
-        <button type="button" class="btn-submit" id="btnSubmit" title="Cari">↑</button>
+        ></textarea>
+        <button class="icon-btn send-btn" id="btnSend" aria-label="Kirim">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
       </div>
-    </div>
+    </footer>
 
-    <!-- Keypad Hangul & Simbol (Tanpa tombol Tutup) -->
-    <div class="hangul-keyboard open" id="hangulKeyboard">
-      <div class="kb-row" id="kbRow1"></div>
-      <div class="kb-row" id="kbRow2"></div>
-      <div class="kb-row" id="kbRow3"></div>
-      <div class="kb-row">
-        <button type="button" class="kb-key" id="btnShift" title="Konsonan Ganda / Shift">⇧</button>
-        <button type="button" class="kb-key symbol-toggle" id="btnSymbolToggle" title="Angka &amp; Tanda Baca">!?</button>
-        <button type="button" class="kb-key wide" data-action="space">Spasi</button>
-        <button type="button" class="kb-key action-navy" data-action="backspace" title="Hapus">⌫</button>
-        <button type="button" class="kb-key action-navy" data-action="enter" title="Enter">↵</button>
+    <!-- Keypad Korea Mini (Di bawah Input Bar, tanpa tombol Tutup) -->
+    <div class="ko-keypad" id="koKeypad" aria-label="Keypad Huruf Korea">
+      <div class="ko-row" id="koRow1"></div>
+      <div class="ko-row" id="koRow2"></div>
+      <div class="ko-row" id="koRow3"></div>
+      <div class="ko-row">
+        <button class="ko-key" id="koShift" title="Shift">⇧</button>
+        <button class="ko-key symbol-btn" id="koSymbol" title="Angka & Tanda Baca">!?</button>
+        <button class="ko-key wide" data-action="space">Spasi</button>
+        <button class="ko-key action" id="koBackspace" title="Hapus">⌫</button>
+        <button class="ko-key action" id="koEnter" title="Baris Baru">↵</button>
       </div>
     </div>
   </div>
 
-  <!-- FOOTER GRADASI PEKAT KE CERAH -->
-  <footer class="app-footer">
-    YSKR Creative Education | YSKR - Mandiri | 2026
-  </footer>
-
   <script>
     $(function () {
-      /* =======================================================
-         A. SISTEM MODE MALAM (MANUAL / JAM / SISTEM)
-         ======================================================= */
-      const THEME_KEY = 'yskr_theme_mode';
-      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      // === 1. STATUS ONLINE / OFFLINE ===
+      function updateConnStatus() {
+        const isOnline = navigator.onLine;
+        $('#connStatus').toggleClass('offline', !isOnline);
+        $('#connText').text(isOnline ? 'Online' : 'Offline');
+      }
+      updateConnStatus();
+      window.addEventListener('online', updateConnStatus);
+      window.addEventListener('offline', updateConnStatus);
 
+      // === 2. DRAWER MENU PROFIL USER & SETTING TEMA ===
+      function openDrawer() {
+        $('#drawerOverlay').fadeIn(180);
+        $('#drawerPanel').addClass('open');
+      }
+      function closeDrawer() {
+        $('#drawerPanel').removeClass('open');
+        $('#drawerOverlay').fadeOut(180);
+      }
+      $('#btnLogoMenu').on('click', openDrawer);
+      $('#btnCloseDrawer, #drawerOverlay').on('click', closeDrawer);
+
+      const THEME_KEY = 'yskr_theme_mode';
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
       function applyTheme(mode) {
         localStorage.setItem(THEME_KEY, mode);
-        let resolved = 'light';
-
-        if (mode === 'dark') {
-          resolved = 'dark';
-        } else if (mode === 'time') {
-          const hour = new Date().getHours();
-          resolved = (hour >= 18 || hour < 6) ? 'dark' : 'light';
-        } else if (mode === 'system') {
-          resolved = systemDarkQuery.matches ? 'dark' : 'light';
-        }
-
+        const resolved = mode === 'dark' ? 'dark' : (mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : 'light');
         $('html').attr('data-theme', resolved);
-        $('.theme-option').removeClass('active').find('.check').text('');
-        $(`.theme-option[data-mode="${mode}"]`).addClass('active').find('.check').text('✓');
+        $('.theme-btn').removeClass('active').find('.chk').text('');
+        $(`.theme-btn[data-mode="${mode}"]`).addClass('active').find('.chk').text('✓');
       }
-
-      const savedMode = localStorage.getItem(THEME_KEY) || 'system';
-      applyTheme(savedMode);
-
-      systemDarkQuery.addEventListener('change', () => {
-        if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') {
-          applyTheme('system');
-        }
+      applyTheme(localStorage.getItem(THEME_KEY) || 'system');
+      systemDark.addEventListener('change', () => {
+        if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
       });
-
-      $('#btnMenu').on('click', function (e) {
-        e.stopPropagation();
-        $('#settingsPopover').toggleClass('open');
-      });
-
-      $(document).on('click', function (e) {
-        if (!$(e.target).closest('#settingsPopover, #btnMenu').length) {
-          $('#settingsPopover').removeClass('open');
-        }
-      });
-
-      $('.theme-option').on('click', function () {
+      $('.theme-btn').on('click', function () {
         applyTheme($(this).data('mode'));
-        $('#settingsPopover').removeClass('open');
       });
 
-      /* =======================================================
-         B. KOMPOSER HANGUL (2-BEOLSIK UNICODE RESMI)
-         ======================================================= */
+      // === 3. AUTO-RESIZE TEXTAREA ===
+      const $input = $('#searchInput');
+      function autoResize() {
+        $input.css('height', 'auto');
+        $input.css('height', Math.min($input[0].scrollHeight, 100) + 'px');
+      }
+      $input.on('input', autoResize);
+
+      // === 4. KOMPOSER HANGUL (2-BEOLSIK UNICODE) ===
       const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
       const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
       const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const VOWEL_COMB = { 'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
+      const JONG_COMB = { 'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' };
+      const JONG_SPLIT = { 'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ'] };
 
-      const VOWEL_COMBINE = {
-        'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ',
-        'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ',
-        'ㅡㅣ': 'ㅢ'
-      };
-
-      const JONG_COMBINE = {
-        'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ',
-        'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ',
-        'ㅂㅅ': 'ㅄ'
-      };
-
-      const JONG_SPLIT = {
-        'ㄳ': ['ㄱ','ㅅ'], 'ㄵ': ['ㄴ','ㅈ'], 'ㄶ': ['ㄴ','ㅎ'],
-        'ㄺ': ['ㄹ','ㄱ'], 'ㄻ': ['ㄹ','ㅁ'], 'ㄼ': ['ㄹ','ㅂ'], 'ㄽ': ['ㄹ','ㅅ'],
-        'ㄾ': ['ㄹ','ㅌ'], 'ㄿ': ['ㄹ','ㅍ'], 'ㅀ': ['ㄹ','ㅎ'], 'ㅄ': ['ㅂ','ㅅ']
-      };
-
-      function composeSyllable(cho, jung, jong = '') {
-        const c = CHO.indexOf(cho);
-        const v = JUNG.indexOf(jung);
-        const t = JONG.indexOf(jong);
-        return String.fromCharCode(0xAC00 + (c * 21 + v) * 28 + t);
+      function compose(c, v, t = '') {
+        return String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + JONG.indexOf(t));
       }
 
       function decomposeLast(str) {
         if (!str) return null;
         const code = str.charCodeAt(str.length - 1);
         if (code >= 0xAC00 && code <= 0xD7A3) {
-          const offset = code - 0xAC00;
-          const jong = offset % 28;
-          const jung = ((offset - jong) / 28) % 21;
-          const cho = Math.floor(((offset - jong) / 28) / 21);
-          return { type: 'syllable', cho: CHO[cho], jung: JUNG[jung], jong: JONG[jong] };
+          const o = code - 0xAC00, t = o % 28, v = ((o - t) / 28) % 21, c = Math.floor(((o - t) / 28) / 21);
+          return { type: 'syl', cho: CHO[c], jung: JUNG[v], jong: JONG[t] };
         }
         const ch = str[str.length - 1];
         if (CHO.includes(ch)) return { type: 'cho', cho: ch };
@@ -631,36 +806,22 @@
       }
 
       function insertJamo(str, jamo) {
-        const isCho = CHO.includes(jamo);
-        const isJung = JUNG.includes(jamo);
-        const last = decomposeLast(str);
-        const head = str.slice(0, -1);
-
+        const isCho = CHO.includes(jamo), isJung = JUNG.includes(jamo);
+        const last = decomposeLast(str), head = str.slice(0, -1);
         if (!last) return jamo;
-
-        if (last.type === 'cho' && isJung) {
-          return head + composeSyllable(last.cho, jamo);
-        }
-
-        if (last.type === 'syllable') {
+        if (last.type === 'cho' && isJung) return head + compose(last.cho, jamo);
+        if (last.type === 'syl') {
           if (!last.jong) {
-            if (isJung && VOWEL_COMBINE[last.jung + jamo]) {
-              return head + composeSyllable(last.cho, VOWEL_COMBINE[last.jung + jamo]);
-            }
-            if (isCho && JONG.includes(jamo)) {
-              return head + composeSyllable(last.cho, last.jung, jamo);
-            }
+            if (isJung && VOWEL_COMB[last.jung + jamo]) return head + compose(last.cho, VOWEL_COMB[last.jung + jamo]);
+            if (isCho && JONG.includes(jamo)) return head + compose(last.cho, last.jung, jamo);
           } else {
-            if (isCho && JONG_COMBINE[last.jong + jamo]) {
-              return head + composeSyllable(last.cho, last.jung, JONG_COMBINE[last.jong + jamo]);
-            }
+            if (isCho && JONG_COMB[last.jong + jamo]) return head + compose(last.cho, last.jung, JONG_COMB[last.jong + jamo]);
             if (isJung) {
               if (JONG_SPLIT[last.jong]) {
-                const [keep, move] = JONG_SPLIT[last.jong];
-                return head + composeSyllable(last.cho, last.jung, keep) + composeSyllable(move, jamo);
-              } else {
-                return head + composeSyllable(last.cho, last.jung) + composeSyllable(last.jong, jamo);
+                const [k, m] = JONG_SPLIT[last.jong];
+                return head + compose(last.cho, last.jung, k) + compose(m, jamo);
               }
+              return head + compose(last.cho, last.jung) + compose(last.jong, jamo);
             }
           }
         }
@@ -669,138 +830,155 @@
 
       function backspaceJamo(str) {
         if (!str) return '';
-        const last = decomposeLast(str);
-        const head = str.slice(0, -1);
-        if (last && last.type === 'syllable') {
+        const last = decomposeLast(str), head = str.slice(0, -1);
+        if (last && last.type === 'syl') {
           if (last.jong) {
-            if (JONG_SPLIT[last.jong]) {
-              return head + composeSyllable(last.cho, last.jung, JONG_SPLIT[last.jong][0]);
-            }
-            return head + composeSyllable(last.cho, last.jung);
+            return JONG_SPLIT[last.jong]
+              ? head + compose(last.cho, last.jung, JONG_SPLIT[last.jong][0])
+              : head + compose(last.cho, last.jung);
           }
           return head + last.cho;
         }
         return head;
       }
 
-      /* =======================================================
-         C. RENDER KEYPAD (HANGUL / ANGKA & TANDA BACA)
-         ======================================================= */
-      let isHangulMode = true;   // Toggle keypad Hangul via tombol 한
-      let isSymbolMode = false;  // Toggle angka & tanda baca via tombol !?
-      let isShifted = false;
+      // === 5. KEYPAD KOREA (TOGGLE VIA 한, !? SIMBOL, ↵ ENTER) ===
+      let isKoOpen = false;
+      let isSymbol = false;
+      let isShift = false;
 
-      const ROW1_NORMAL = ['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'];
-      const ROW1_SHIFT  = ['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'];
-      const ROW2_HANGUL = ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'];
-      const ROW3_HANGUL = ['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ'];
+      const R1_N = ['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'];
+      const R1_S = ['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'];
+      const R2_K = ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'];
+      const R3_K = ['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ'];
 
-      const ROW1_NUM    = ['1','2','3','4','5','6','7','8','9','0'];
-      const ROW2_SYM    = ['!','?','.',',','-','/','(',')',':',';'];
-      const ROW3_SYM    = ['~','@','#','%','&','+','=','"',"'"];
+      const R1_NUM = ['1','2','3','4','5','6','7','8','9','0'];
+      const R2_SYM = ['!','?','.',',','-','/','(',')',':',';'];
+      const R3_SYM = ['~','@','#','%','&','+','=','"',"'"];
 
-      function renderKeyboard() {
-        if (isSymbolMode) {
-          $('#kbRow1').html(ROW1_NUM.map(k => `<button type="button" class="kb-key" data-char="${k}">${k}</button>`).join(''));
-          $('#kbRow2').html(ROW2_SYM.map(k => `<button type="button" class="kb-key" data-char="${k}">${k}</button>`).join(''));
-          $('#kbRow3').html(ROW3_SYM.map(k => `<button type="button" class="kb-key" data-char="${k}">${k}</button>`).join(''));
-          $('#btnShift').css('opacity', 0.35).prop('disabled', true);
-          $('#btnSymbolToggle').addClass('active').text('한');
+      function renderKeypad() {
+        if (isSymbol) {
+          $('#koRow1').html(R1_NUM.map(k => `<button class="ko-key" data-ch="${k}">${k}</button>`).join(''));
+          $('#koRow2').html(R2_SYM.map(k => `<button class="ko-key" data-ch="${k}">${k}</button>`).join(''));
+          $('#koRow3').html(R3_SYM.map(k => `<button class="ko-key" data-ch="${k}">${k}</button>`).join(''));
+          $('#koShift').css('opacity', 0.35).prop('disabled', true);
+          $('#koSymbol').addClass('active').text('한');
         } else {
-          const r1 = isShifted ? ROW1_SHIFT : ROW1_NORMAL;
-          $('#kbRow1').html(r1.map(k => `<button type="button" class="kb-key" data-jamo="${k}">${k}</button>`).join(''));
-          $('#kbRow2').html(ROW2_HANGUL.map(k => `<button type="button" class="kb-key" data-jamo="${k}">${k}</button>`).join(''));
-          $('#kbRow3').html(ROW3_HANGUL.map(k => `<button type="button" class="kb-key" data-jamo="${k}">${k}</button>`).join(''));
-          $('#btnShift').css('opacity', 1).prop('disabled', false).toggleClass('shift-active', isShifted);
-          $('#btnSymbolToggle').removeClass('active').text('!?');
+          const r1 = isShift ? R1_S : R1_N;
+          $('#koRow1').html(r1.map(k => `<button class="ko-key" data-jamo="${k}">${k}</button>`).join(''));
+          $('#koRow2').html(R2_K.map(k => `<button class="ko-key" data-jamo="${k}">${k}</button>`).join(''));
+          $('#koRow3').html(R3_K.map(k => `<button class="ko-key" data-jamo="${k}">${k}</button>`).join(''));
+          $('#koShift').css('opacity', 1).prop('disabled', false).toggleClass('shift-active', isShift);
+          $('#koSymbol').removeClass('active').text('!?');
         }
       }
 
-      function setHangulMode(enabled) {
-        isHangulMode = enabled;
-        const $input = $('#searchInput');
-        $('#btnHangulToggle').toggleClass('active', enabled);
-
-        if (enabled) {
-          // Aktifkan keypad Hangul & blokir keyboard bawaan HP
+      function setKoMode(open) {
+        isKoOpen = open;
+        $('#btnKoKeypad').toggleClass('active', open);
+        if (open) {
           $input.attr({ readonly: 'readonly', inputmode: 'none' }).blur();
-          $('#hangulKeyboard').addClass('open');
+          $('#koKeypad').addClass('open');
         } else {
-          // Nonaktifkan keypad Hangul & izinkan keyboard bawaan HP
-          isSymbolMode = false;
-          renderKeyboard();
+          isSymbol = false;
+          renderKeypad();
           $input.removeAttr('readonly').attr('inputmode', 'text');
-          $('#hangulKeyboard').removeClass('open');
+          $('#koKeypad').removeClass('open');
           $input.focus();
         }
       }
 
-      function submitSearch() {
-        const q = $('#searchInput').val().trim();
-        if (!q) return;
-        $('#outputPreview').html(`Mencari di database offline untuk: <strong>${q}</strong>`);
+      renderKeypad();
+
+      $('#btnKoKeypad').on('click', function () {
+        setKoMode(!isKoOpen);
+      });
+
+      $('#koShift').on('click', function () {
+        if (isSymbol) return;
+        isShift = !isShift;
+        renderKeypad();
+      });
+
+      $('#koSymbol').on('click', function () {
+        isSymbol = !isSymbol;
+        isShift = false;
+        renderKeypad();
+      });
+
+      $('#koKeypad').on('click', '.ko-key[data-jamo]', function () {
+        $input.val(insertJamo($input.val(), $(this).data('jamo'))).trigger('input');
+        if (isShift) { isShift = false; renderKeypad(); }
+      });
+
+      $('#koKeypad').on('click', '.ko-key[data-ch]', function () {
+        $input.val($input.val() + $(this).data('ch')).trigger('input');
+      });
+
+      $('#koKeypad').on('click', '.ko-key[data-action="space"]', function () {
+        $input.val($input.val() + ' ').trigger('input');
+      });
+
+      $('#koBackspace').on('click', function () {
+        $input.val(backspaceJamo($input.val())).trigger('input');
+      });
+
+      $('#koEnter').on('click', function () {
+        $input.val($input.val() + '\n').trigger('input');
+      });
+
+      // === 6. PENCARIAN ===
+      const dummyKamus = [
+        { word: '먹다', pron: '[먹따]', type: 'Kosakata', meaning: 'makan' },
+        { word: '보다', pron: '[보다]', type: 'Kosakata', meaning: 'melihat, menonton' },
+        { word: '-이/가', pron: '', type: 'Tata Bahasa', meaning: 'penanda subjek kalimat' }
+      ];
+
+      function lakukanPencarian() {
+        const q = $input.val().trim().toLowerCase();
+        if (!q) {
+          $('#resultsView').hide().empty();
+          $('#welcomeView').css('display', 'flex');
+          return;
+        }
+        const hasil = dummyKamus.filter(item =>
+          item.word.toLowerCase().includes(q) ||
+          item.meaning.toLowerCase().includes(q) ||
+          item.type.toLowerCase().includes(q)
+        );
+        $('#welcomeView').hide();
+        const $res = $('#resultsView').empty().css('display', 'flex');
+        if (hasil.length === 0) {
+          $res.append(`<div class="result-card" style="text-align:center; color:#64748B;">Tidak ditemukan hasil untuk "<strong>${$('<div>').text(q).html()}</strong>".</div>`);
+        } else {
+          hasil.forEach(item => {
+            $res.append(`
+              <div class="result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-word">${item.word}</span>
+                    ${item.pron ? `<span class="result-pron">${item.pron}</span>` : ''}
+                  </div>
+                  <span class="result-badge">${item.type}</span>
+                </div>
+                <div class="result-meaning">${item.meaning}</div>
+              </div>
+            `);
+          });
+        }
+        document.getElementById('mainScroll').scrollTop = 0;
       }
 
-      renderKeyboard();
-      setHangulMode(true);
+      $('#btnSend').on('click', lakukanPencarian);
 
-      // Tekan ke-1 aktif, tekan ke-2 nonaktif
-      $('#btnHangulToggle').on('click', function () {
-        setHangulMode(!isHangulMode);
+      $('.pill-btn').on('click', function () {
+        const $btn = $(this);
+        $btn.addClass('is-active');
+        setTimeout(() => {
+          $btn.removeClass('is-active');
+          window.location.href = $btn.attr('id') === 'btnMasuk' ? 'login.html?tab=masuk' : 'login.html?tab=daftar';
+        }, 140);
       });
-
-      $('#searchInput').on('click focus', function () {
-        if (isHangulMode) {
-          $(this).blur();
-          $('#hangulKeyboard').addClass('open');
-        }
-      });
-
-      $('#btnShift').on('click', function () {
-        if (isSymbolMode) return;
-        isShifted = !isShifted;
-        renderKeyboard();
-      });
-
-      // Toggle angka & tanda baca
-      $('#btnSymbolToggle').on('click', function () {
-        isSymbolMode = !isSymbolMode;
-        isShifted = false;
-        renderKeyboard();
-      });
-
-      // Input huruf Hangul (digaungkan lewat komposer Unicode)
-      $('#hangulKeyboard').on('click', '.kb-key[data-jamo]', function () {
-        const jamo = $(this).data('jamo');
-        const current = $('#searchInput').val();
-        $('#searchInput').val(insertJamo(current, jamo));
-        if (isShifted) {
-          isShifted = false;
-          renderKeyboard();
-        }
-      });
-
-      // Input angka & tanda baca langsung
-      $('#hangulKeyboard').on('click', '.kb-key[data-char]', function () {
-        const ch = $(this).data('char');
-        const $input = $('#searchInput');
-        $input.val($input.val() + ch);
-      });
-
-      // Tombol aksi: Spasi, Backspace, Enter (↵)
-      $('#hangulKeyboard').on('click', '.kb-key[data-action]', function () {
-        const action = $(this).data('action');
-        const $input = $('#searchInput');
-        if (action === 'space') {
-          $input.val($input.val() + ' ');
-        } else if (action === 'backspace') {
-          $input.val(backspaceJamo($input.val()));
-        } else if (action === 'enter') {
-          submitSearch();
-        }
-      });
-
-      $('#btnSubmit').on('click', submitSearch);
     });
   </script>
 </body>
