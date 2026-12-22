@@ -44,51 +44,48 @@
       box-shadow: 0 0 36px rgba(13, 34, 86, 0.08);
     }
 
-    /* === HEADER KECIL STICKY (TIDAK IKUT BERGERAK SAAT SCROLL) === */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      height: 52px;
-      padding: 0 18px;
+    /* === TOMBOL LOGO FLOAT DI KIRI ATAS === */
+    .logo-float-btn {
+      position: fixed;
+      top: 14px;
+      left: max(14px, calc(50% - 240px + 14px));
+      z-index: 40;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--metallic-gold);
+      background: var(--deep-navy);
+      padding: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--soft-border);
-      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(13, 34, 86, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
 
-    .header-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--deep-navy);
-      display: flex;
-      align-items: center;
-      gap: 7px;
+    .logo-float-btn:active {
+      transform: scale(0.92);
     }
 
-    .header-dot {
-      width: 7px;
-      height: 7px;
+    .logo-float-btn img {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
-      background: var(--metallic-gold);
+      object-fit: contain;
     }
 
     /* === AREA KONTEN TENGAH (SCROLLABLE) === */
     .main-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 20px 18px 140px;
+      padding: 68px 18px 140px;
       display: flex;
       flex-direction: column;
       scroll-behavior: smooth;
     }
 
-    /* Tampilan Awal (Gaya Gemini / Kimi) */
+    /* Tampilan Awal (Sapaan Akrab & Bersih) */
     .welcome-view {
       flex: 1;
       display: flex;
@@ -96,34 +93,15 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px 12px 40px;
-    }
-
-    .welcome-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      object-fit: contain;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(13, 34, 86, 0.14);
-      border: 1.5px solid var(--metallic-gold);
-      background: var(--deep-navy);
-      padding: 4px;
+      padding: 0 16px 60px;
     }
 
     .welcome-title {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 700;
       color: var(--deep-navy);
       line-height: 1.3;
-      margin-bottom: 6px;
-    }
-
-    .welcome-sub {
-      font-size: 13.5px;
-      color: #64748B;
-      max-width: 280px;
-      line-height: 1.5;
+      letter-spacing: -0.2px;
     }
 
     /* Area Hasil Pencarian (Muncul saat user kirim kata kunci) */
@@ -296,28 +274,20 @@
 <body>
 
   <div class="app-shell">
-    <!-- Header Kecil Sticky -->
-    <header class="app-header">
-      <div class="header-title">
-        <span class="header-dot"></span>
-        YSKR Mandiri
-      </div>
-    </header>
+    <!-- Logo Float Kiri Atas (Siap dijadikan tombol khusus) -->
+    <button class="logo-float-btn" id="btnLogoFloat" aria-label="Logo YSKR UBT">
+      <img
+        src="assets/img/logoyskrubt_high.png"
+        alt="YSKR UBT"
+        onerror="this.style.display='none'"
+      />
+    </button>
 
     <!-- Konten Utama -->
     <main class="main-scroll" id="mainScroll">
       <!-- Tampilan Awal -->
       <section class="welcome-view" id="welcomeView">
-        <img
-          src="assets/img/logoyskrubt_high.png"
-          alt="YSKR UBT"
-          class="welcome-logo"
-          onerror="this.style.display='none'"
-        />
-        <h1 class="welcome-title">Mau cari kata apa hari ini?</h1>
-        <p class="welcome-sub">
-          Ketik Hangeul, arti bahasa Indonesia, partikel, atau nomor bab di bawah.
-        </p>
+        <h1 class="welcome-title">Halo, mau belajar apa?</h1>
       </section>
 
       <!-- Hasil Pencarian -->
@@ -414,6 +384,11 @@
         });
       }
 
+      // Tombol Logo Float Kiri Atas (kosong dulu, siap diisi aksi khusus)
+      $('#btnLogoFloat').on('click', function () {
+        // Siap diisi fungsi khusus nanti
+      });
+
       // Tombol Kirim & Enter
       $('#btnSend').on('click', lakukanPencarian);
       $('#searchInput').on('keypress', function (e) {
@@ -427,12 +402,10 @@
 
       // Tombol Floating Menu (Masuk & Daftar)
       $('#btnMasuk').on('click', function () {
-        // Siap diarahkan ke halaman/modal Masuk
         window.location.href = 'login.html?tab=masuk';
       });
 
       $('#btnDaftar').on('click', function () {
-        // Siap diarahkan ke halaman/modal Daftar
         window.location.href = 'login.html?tab=daftar';
       });
     });
