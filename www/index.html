@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
   <title>YSKR Mandiri — Kamus Offline</title>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <style>
@@ -14,7 +14,7 @@
       --light-slate: #F4F6FA;
       --soft-border: #D6DCE8;
       --charcoal: #1E293B;
-      --logo-size: 42px; /* Tinggi header mengikuti diameter logo */
+      --logo-size: 42px;
     }
 
     * {
@@ -33,39 +33,37 @@
       overflow: hidden;
     }
 
-    /* === SHELL UTAMA === */
+    /* === SHELL UTAMA (FLEX + 100dvh AGAR HEADER TIDAK HILANG SAAT KEYBOARD MUNCUL) === */
     .app-shell {
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       max-width: 480px;
       margin: 0 auto;
       position: relative;
       background: #FFFFFF;
       box-shadow: 0 0 36px rgba(13, 34, 86, 0.08);
+      overflow: hidden;
     }
 
-    /* === HEADER FROSTED GLASS (MENEMPEL DI ATAS, TINGGI = DIAMETER LOGO) === */
+    /* === HEADER FROSTED GLASS (RELATIVE DI ATAS, TIDAK IKUT HILANG) === */
     .app-header {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      position: relative;
+      flex-shrink: 0;
       width: 100%;
-      max-width: 480px;
       height: var(--logo-size);
-      padding: 0 12px 0 0; /* Logo menempel ke atas & kiri */
+      padding: 0 12px 0 0;
       z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.62);
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       border-bottom: 1px solid rgba(214, 220, 232, 0.65);
     }
 
-    /* Tombol Logo (Menempel batas atas, diameter = tinggi header) */
     .logo-float-btn {
       width: var(--logo-size);
       height: var(--logo-size);
@@ -93,7 +91,6 @@
       object-fit: contain;
     }
 
-    /* Indikator Kecil Online / Offline di Header */
     .conn-status {
       display: inline-flex;
       align-items: center;
@@ -112,24 +109,23 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #10B981; /* Hijau = Online */
+      background: #10B981;
     }
 
     .conn-status.offline .conn-dot {
-      background: #94A3B8; /* Abu = Offline */
+      background: #94A3B8;
     }
 
-    /* === AREA KONTEN TENGAH (SCROLL MANUAL, HASIL TERATAS TIDAK NAIK) === */
+    /* === AREA KONTEN TENGAH (SCROLL MANUAL) === */
     .main-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: calc(var(--logo-size) + 12px) 16px 140px;
+      padding: 14px 16px 20px;
       display: flex;
       flex-direction: column;
-      overflow-anchor: none; /* Mencegah browser menggeser posisi scroll otomatis */
+      overflow-anchor: none;
     }
 
-    /* Tampilan Awal (Sapaan Akrab & Bersih) */
     .welcome-view {
       flex: 1;
       display: flex;
@@ -137,7 +133,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 0 16px 60px;
+      padding: 0 16px 24px;
     }
 
     .welcome-title {
@@ -148,7 +144,6 @@
       letter-spacing: -0.2px;
     }
 
-    /* Area Hasil Pencarian (Scroll Manual) */
     .results-view {
       display: none;
       flex-direction: column;
@@ -201,17 +196,12 @@
       line-height: 1.45;
     }
 
-    /* === DOCK BAWAH (FLOATING SLIDING MENU + INPUT BAR) === */
-    .bottom-dock {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      padding: 10px 14px 16px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 28%, #FFFFFF 100%);
-      z-index: 30;
+    /* === FLOATING MENU (DITURUNKAN SEDIKIT, BENING + TEPI EMAS -> BIRU TRANSPARAN) === */
+    .sliding-menu-wrap {
+      flex-shrink: 0;
+      padding: 4px 14px 6px; /* diturunkan lebih dekat ke input bar */
+      background: transparent;
+      z-index: 25;
     }
 
     .sliding-menu {
@@ -220,7 +210,6 @@
       justify-content: center;
       gap: 10px;
       overflow-x: auto;
-      padding: 2px 4px 10px;
       scrollbar-width: none;
     }
 
@@ -230,42 +219,53 @@
 
     .pill-btn {
       flex-shrink: 0;
-      padding: 8px 20px;
+      padding: 7px 22px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      border: 1px solid var(--soft-border);
-      background: #FFFFFF;
+      background: transparent; /* Bening */
       color: var(--deep-navy);
-      box-shadow: 0 3px 10px rgba(13, 34, 86, 0.08);
-      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+      border: 1.5px solid var(--metallic-gold); /* Tepian emas */
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.18s ease, transform 0.12s ease;
     }
 
-    .pill-btn:active {
-      transform: scale(0.95);
+    .pill-btn:hover,
+    .pill-btn:active,
+    .pill-btn.is-active {
+      background: rgba(13, 34, 86, 0.22); /* Biru transparan saat disentuh/diklik */
+      transform: scale(0.96);
     }
 
-    .pill-btn.primary {
-      background: var(--deep-navy);
-      color: #FFFFFF;
-      border-color: var(--deep-navy);
+    /* === FOOTER BLUR BIRU MUDA TRANSPARAN (SEKITAR INPUT BAR) === */
+    .input-footer {
+      flex-shrink: 0;
+      width: 100%;
+      padding: 8px 12px 12px;
+      background: rgba(190, 210, 245, 0.42); /* Biru lebih muda & transparan */
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-top: 1px solid rgba(13, 34, 86, 0.12);
+      z-index: 30;
     }
 
+    /* Kolom tempat ketiknya tetap putih bersih */
     .input-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 8px;
+      padding: 5px 7px;
       border-radius: 999px;
       background: #FFFFFF;
       border: 1px solid var(--soft-border);
-      box-shadow: 0 8px 24px rgba(13, 34, 86, 0.12);
+      box-shadow: 0 4px 16px rgba(13, 34, 86, 0.10);
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       display: flex;
@@ -289,7 +289,7 @@
       flex: 1;
       border: none;
       outline: none;
-      background: transparent;
+      background: #FFFFFF;
       font-size: 15px;
       color: var(--charcoal);
       padding: 6px 4px;
@@ -313,7 +313,7 @@
 <body>
 
   <div class="app-shell">
-    <!-- Header Frosted Glass (tinggi = diameter logo, menempel atas) -->
+    <!-- Header Frosted Glass (Tetap muncul saat keyboard terbuka) -->
     <header class="app-header">
       <button class="logo-float-btn" id="btnLogoFloat" aria-label="Logo YSKR UBT">
         <img
@@ -338,13 +338,16 @@
       <section class="results-view" id="resultsView"></section>
     </main>
 
-    <!-- Dock Bawah -->
-    <div class="bottom-dock">
+    <!-- Floating Menu (Bening + Tepian Emas) -->
+    <div class="sliding-menu-wrap">
       <div class="sliding-menu" role="navigation" aria-label="Menu Awal">
-        <button class="pill-btn primary" id="btnMasuk">Masuk</button>
+        <button class="pill-btn" id="btnMasuk">Masuk</button>
         <button class="pill-btn" id="btnDaftar">Daftar</button>
       </div>
+    </div>
 
+    <!-- Footer Blur Biru Muda Transparan + Input Bar Putih -->
+    <footer class="input-footer">
       <div class="input-bar">
         <button class="icon-btn menu-btn" id="btnMenu" aria-label="Menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -369,12 +372,11 @@
           </svg>
         </button>
       </div>
-    </div>
+    </footer>
   </div>
 
   <script>
     $(function () {
-      // === INDIKATOR ONLINE / OFFLINE OTOMATIS ===
       function updateConnStatus() {
         const isOnline = navigator.onLine;
         $('#connStatus').toggleClass('offline', !isOnline);
@@ -384,7 +386,6 @@
       window.addEventListener('online', updateConnStatus);
       window.addEventListener('offline', updateConnStatus);
 
-      // Contoh data sementara (siap diganti fetch dari data/kamus_kosakata.json)
       const dummyKamus = [
         { word: '먹다', pron: '[먹따]', type: 'Kosakata', meaning: 'makan' },
         { word: '보다', pron: '[보다]', type: 'Kosakata', meaning: 'melihat, menonton' },
@@ -431,29 +432,27 @@
           });
         }
 
-        // Scroll manual: pastikan posisi mulai tepat di hasil teratas (tidak melompat naik)
         document.getElementById('mainScroll').scrollTop = 0;
       }
 
-      // Tombol Logo (kosong dulu, siap diisi aksi khusus)
       $('#btnLogoFloat').on('click', function () {});
-
-      // Tombol Kirim & Enter
       $('#btnSend').on('click', lakukanPencarian);
       $('#searchInput').on('keypress', function (e) {
         if (e.which === 13) lakukanPencarian();
       });
-
-      // Tombol Menu Kiri (kosong dulu)
       $('#btnMenu').on('click', function () {});
 
-      // Tombol Floating Menu (Masuk & Daftar)
-      $('#btnMasuk').on('click', function () {
-        window.location.href = 'login.html?tab=masuk';
-      });
-
-      $('#btnDaftar').on('click', function () {
-        window.location.href = 'login.html?tab=daftar';
+      $('.pill-btn').on('click', function () {
+        const $btn = $(this);
+        $btn.addClass('is-active');
+        setTimeout(() => {
+          $btn.removeClass('is-active');
+          if ($btn.attr('id') === 'btnMasuk') {
+            window.location.href = 'login.html?tab=masuk';
+          } else {
+            window.location.href = 'login.html?tab=daftar';
+          }
+        }, 140);
       });
     });
   </script>
