@@ -1,794 +1,806 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
-  <title>YSKR Mandiri — Kamus Offline</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YSKR UBT — KAMUS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
   <style>
+    /* =========================================
+       1. VARIABEL WARNA & DARK MODE
+       ========================================= */
     :root {
-      --deep-navy: #0D2256;
-      --dark-navy: #07143A;
-      --metallic-gold: #C5A028;
-      --light-gold: #FAF6E8;
-      --light-slate: #F4F6FA;
-      --soft-border: #D6DCE8;
-      --charcoal: #1E293B;
-      --logo-size: 42px;
+      --bg-page: #F4F6FA;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F8FAFC;
+      --text-main: #0D2256;
+      --text-body: #1E293B;
+      --text-muted: #64748B;
+      --border-color: #D6DCE8;
+      --navy: #0D2256;
+      --navy-dark: #07143A;
+      --gold: #C5A028;
+      --gold-light: #FAF6E8;
+      --key-bg: #FFFFFF;
+      --key-shadow: 0 2px 0 rgba(13, 34, 86, 0.14);
+      --footer-grad: linear-gradient(90deg, #07143A 0%, #0D2256 48%, #244594 82%, #3D62B8 100%);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #050B1C;
+      --bg-surface: #0D1733;
+      --bg-elevated: #142247;
+      --text-main: #F1F5F9;
+      --text-body: #E2E8F0;
+      --text-muted: #94A3B8;
+      --border-color: #243563;
+      --gold-light: rgba(197, 160, 40, 0.16);
+      --key-bg: #17264D;
+      --key-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+      --footer-grad: linear-gradient(90deg, #030712 0%, #0B193D 50%, #1B3675 85%, #C5A028 100%);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      height: 100%;
-      overflow-x: hidden;
-      overflow-y: hidden;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(180deg, #FFFFFF 0%, var(--light-slate) 100%);
-      color: var(--charcoal);
-    }
-
-    /* === SHELL UTAMA (RESPONSIF HP & TABLET, TIDAK BISA MELEBAR) === */
-    .app-shell {
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-      width: 100%;
-      max-width: 560px; /* Nyaman di HP maupun tablet */
-      height: 100vh;
-      height: 100dvh;
-      margin: 0 auto;
-      position: relative;
-      background: #FFFFFF;
-      box-shadow: 0 0 36px rgba(13, 34, 86, 0.08);
       overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* === HEADER FROSTED GLASS === */
+    /* =========================================
+       2. HEADER (DENGAN PENANDA HALAMAN "KAMUS")
+       ========================================= */
     .app-header {
-      position: relative;
-      flex-shrink: 0;
-      width: 100%;
-      height: var(--logo-size);
-      padding: 0 12px 0 0;
-      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-color);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border-bottom: 1px solid rgba(214, 220, 232, 0.65);
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 30;
     }
 
-    /* Tombol Menu = Logo + Titik Tiga Vertikal */
-    .logo-menu-trigger {
-      display: inline-flex;
+    .header-left {
+      display: flex;
       align-items: center;
-      gap: 2px;
-      height: var(--logo-size);
-      padding: 0 8px 0 0;
-      background: transparent;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #16367A, #07143A);
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 9px;
+      line-height: 1.05;
+      letter-spacing: 0.4px;
+    }
+
+    .menu-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 20px;
+      font-weight: 800;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .logo-menu-trigger:active {
-      opacity: 0.72;
-    }
-
-    .logo-circle {
-      width: var(--logo-size);
-      height: var(--logo-size);
-      border-radius: 50%;
-      border: 1.5px solid var(--metallic-gold);
-      background: var(--deep-navy);
-      padding: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(13, 34, 86, 0.18);
     }
 
-    .logo-circle img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: contain;
-    }
+    .menu-btn:hover { background: var(--bg-elevated); }
 
-    .dots-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--deep-navy);
-    }
-
-    /* Status Online / Offline */
-    .conn-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--deep-navy);
-      background: rgba(250, 246, 232, 0.78);
-      border: 1px solid rgba(197, 160, 40, 0.35);
-      padding: 3px 9px;
+    .header-page-title {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--text-main);
+      text-transform: uppercase;
+      background: var(--gold-light);
+      border: 1px solid rgba(197, 160, 40, 0.45);
+      padding: 6px 12px;
       border-radius: 999px;
-      letter-spacing: 0.2px;
+      white-space: nowrap;
     }
 
-    .conn-dot {
-      width: 6px;
-      height: 6px;
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #10B981;
     }
 
-    .conn-status.offline .conn-dot {
-      background: #94A3B8;
-    }
-
-    /* === DRAWER MENU SAMPING (PROFIL USER) === */
-    .drawer-overlay {
+    .settings-popover {
+      position: absolute;
+      top: 62px;
+      left: 14px;
+      width: 240px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      z-index: 50;
       display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 20, 58, 0.42);
-      z-index: 60;
-      backdrop-filter: blur(2px);
     }
 
-    .drawer-panel {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 280px;
-      max-width: 82vw;
-      background: #FFFFFF;
-      z-index: 70;
-      transform: translateX(-100%);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    .settings-popover.open { display: block; }
+
+    .settings-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 8px;
+    }
+
+    .theme-option {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      margin-bottom: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .theme-option.active {
+      border-color: var(--gold);
+      background: var(--gold-light);
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    /* =========================================
+       3. AREA KONTEN UTAMA
+       ========================================= */
+    .main-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      box-shadow: 8px 0 32px rgba(7, 20, 58, 0.22);
-    }
-
-    .drawer-panel.open {
-      transform: translateX(0);
-    }
-
-    .drawer-user-card {
-      background: linear-gradient(135deg, var(--deep-navy) 0%, var(--dark-navy) 100%);
-      color: #FFFFFF;
-      padding: 24px 18px 20px;
-      border-bottom: 2px solid var(--metallic-gold);
-    }
-
-    .user-row {
-      display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 14px;
     }
 
-    .user-avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--light-gold);
-      color: var(--deep-navy);
-      border: 2px solid var(--metallic-gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
+    .hero-greeting {
+      font-size: 22px;
       font-weight: 800;
-      flex-shrink: 0;
+      color: var(--text-main);
+      text-align: center;
+      margin-top: 8px;
     }
 
-    .user-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .user-name {
-      font-size: 16px;
-      font-weight: 700;
-      color: #FFFFFF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .user-handle {
-      font-size: 12px;
-      color: rgba(250, 246, 232, 0.78);
-    }
-
-    .level-meta {
+    .auth-actions {
       display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      margin-bottom: 6px;
-      color: var(--light-gold);
-      font-weight: 600;
+      gap: 10px;
     }
 
-    .exp-bar-bg {
-      width: 100%;
-      height: 7px;
+    .btn-pill-gold {
+      padding: 8px 22px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      overflow: hidden;
-    }
-
-    .exp-bar-fill {
-      width: 35%;
-      height: 100%;
-      border-radius: 999px;
-      background: var(--metallic-gold);
-    }
-
-    .drawer-body {
-      flex: 1;
-      padding: 14px;
+      border: 1.5px solid var(--gold);
+      background: var(--bg-surface);
+      color: var(--text-main);
       font-size: 13px;
-      color: #64748B;
-    }
-
-    .drawer-close-btn {
-      margin: 12px 14px 16px;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--soft-border);
-      background: var(--light-slate);
-      color: var(--deep-navy);
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* === AREA KONTEN TENGAH (SCROLL MANUAL & ANTI-OVERFLOW) === */
-    .main-scroll {
-      flex: 1;
+    .result-preview {
       width: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 14px 14px 20px;
-      display: flex;
-      flex-direction: column;
-      overflow-anchor: none;
-    }
-
-    .welcome-view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 0 16px 24px;
-    }
-
-    .welcome-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--deep-navy);
-      line-height: 1.3;
-    }
-
-    .results-view {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .result-card {
-      width: 100%;
-      background: #FFFFFF;
-      border: 1px solid var(--soft-border);
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
-      padding: 14px 16px;
-      box-shadow: 0 2px 8px rgba(13, 34, 86, 0.04);
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
-    .result-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-      flex-wrap: wrap;
+    .result-preview strong {
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 16px;
     }
 
-    .result-word {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--deep-navy);
-    }
-
-    .result-pron {
-      font-size: 12px;
-      color: #64748B;
-      margin-left: 4px;
-      font-weight: 500;
-    }
-
-    .result-badge {
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--light-gold);
-      color: var(--deep-navy);
-      border: 1px solid rgba(197, 160, 40, 0.4);
-      white-space: nowrap;
-    }
-
-    .result-meaning {
-      font-size: 14px;
-      color: var(--charcoal);
-      line-height: 1.45;
-    }
-
-    /* === FLOATING MENU (BENING + TEPI EMAS -> BIRU TRANSPARAN) === */
-    .sliding-menu-wrap {
+    /* =========================================
+       4. INPUT BAR (DI ATAS KEYPAD HANGUL)
+       ========================================= */
+    .bottom-dock {
+      background: var(--bg-page);
       flex-shrink: 0;
-      padding: 4px 14px 6px;
-      background: transparent;
+      display: flex;
+      flex-direction: column;
       z-index: 25;
     }
 
-    .sliding-menu {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .sliding-menu::-webkit-scrollbar {
-      display: none;
-    }
-
-    .pill-btn {
-      flex-shrink: 0;
-      padding: 7px 22px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      background: transparent;
-      color: var(--deep-navy);
-      border: 1.5px solid var(--metallic-gold);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: background 0.18s ease, transform 0.12s ease;
-    }
-
-    .pill-btn:hover,
-    .pill-btn:active,
-    .pill-btn.is-active {
-      background: rgba(13, 34, 86, 0.22);
-      transform: scale(0.96);
-    }
-
-    /* === KEYPAD KOREA MINI (OFFLINE, TANPA API) === */
-    .ko-keypad {
-      display: none;
-      flex-shrink: 0;
-      background: rgba(244, 246, 250, 0.96);
-      border-top: 1px solid var(--soft-border);
-      padding: 8px 6px 10px;
-      z-index: 35;
-      user-select: none;
-    }
-
-    .ko-keypad.open {
-      display: block;
-    }
-
-    .ko-row {
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-      margin-bottom: 5px;
-    }
-
-    .ko-key {
-      flex: 1;
-      max-width: 44px;
-      height: 36px;
-      border-radius: 7px;
-      border: 1px solid var(--soft-border);
-      background: #FFFFFF;
-      color: var(--deep-navy);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 1px 2px rgba(13, 34, 86, 0.08);
-    }
-
-    .ko-key:active {
-      background: var(--light-gold);
-      border-color: var(--metallic-gold);
-    }
-
-    .ko-key.wide {
-      max-width: 110px;
-      flex: 2;
-      font-size: 12.5px;
-    }
-
-    .ko-key.action {
-      background: var(--deep-navy);
-      color: var(--light-gold);
-      border-color: var(--deep-navy);
-      max-width: 60px;
-    }
-
-    /* === FOOTER BLUR BIRU MUDA TRANSPARAN + INPUT BAR PUTIH === */
-    .input-footer {
-      flex-shrink: 0;
-      width: 100%;
-      padding: 8px 12px 12px;
-      background: rgba(190, 210, 245, 0.42);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border-top: 1px solid rgba(13, 34, 86, 0.12);
-      z-index: 30;
+    .input-bar-wrap {
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
     }
 
     .input-bar {
       display: flex;
-      align-items: flex-end; /* Rapi saat textarea memanjang ke atas */
-      gap: 8px;
-      padding: 5px 7px;
-      border-radius: 24px;
-      background: #FFFFFF;
-      border: 1px solid var(--soft-border);
-      box-shadow: 0 4px 16px rgba(13, 34, 86, 0.10);
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-color);
+      border-radius: 999px;
+      padding: 6px 8px 6px 6px;
+      transition: border-color 0.2s;
     }
 
-    .icon-btn {
-      width: 38px;
-      height: 38px;
+    .input-bar:focus-within {
+      border-color: var(--gold);
+    }
+
+    .btn-hangul-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-hangul-toggle.active {
+      background: var(--navy);
+      color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(197, 160, 40, 0.25);
+    }
+
+    #searchInput {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      outline: none;
+      min-width: 0;
+    }
+
+    #searchInput::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 14px;
+    }
+
+    .btn-submit {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       5. KEYPAD HANGUL & SIMBOL (DI BAWAH INPUT BAR)
+       ========================================= */
+    .hangul-keyboard {
+      display: none;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-color);
+      padding: 8px 6px 10px;
+      user-select: none;
+    }
+
+    .hangul-keyboard.open {
+      display: block;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .kb-row:last-child { margin-bottom: 0; }
+
+    .kb-key {
+      flex: 1;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--key-bg);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--key-shadow);
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.2s ease, transform 0.15s ease;
+      transition: transform 0.06s ease, background 0.1s;
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
+    .kb-key:active {
+      transform: translateY(2px);
+      background: var(--gold-light);
     }
 
-    /* Tombol Kiri: Keypad Korea */
-    .keypad-btn {
-      background: var(--light-slate);
-      color: var(--deep-navy);
-      font-size: 13px;
+    .kb-key.action-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+    }
+
+    .kb-key.symbol-toggle {
+      flex: 1.25;
+      font-size: 14px;
       font-weight: 800;
+      background: var(--gold-light);
+      color: var(--text-main);
+      border-color: var(--gold);
     }
 
-    .keypad-btn.active {
-      background: var(--light-gold);
-      border: 1px solid var(--metallic-gold);
+    .kb-key.symbol-toggle.active {
+      background: var(--gold);
+      color: var(--navy-dark);
     }
 
-    /* Textarea (Enter = Ganti Baris) */
-    .search-input {
-      flex: 1;
-      border: none;
-      outline: none;
-      background: #FFFFFF;
-      font-family: inherit;
-      font-size: 15px;
-      line-height: 1.4;
-      color: var(--charcoal);
-      padding: 8px 4px;
-      min-width: 0;
-      max-height: 100px;
-      resize: none;
-      overflow-y: auto;
+    .kb-key.wide {
+      flex: 2.6;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
     }
 
-    .search-input::placeholder {
-      color: #94A3B8;
+    .kb-key.shift-active {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border-color: var(--gold);
     }
 
-    /* Tombol Kanan: Kirim */
-    .send-btn {
-      background: var(--deep-navy);
-      color: var(--light-gold);
-    }
-
-    .send-btn:hover {
-      background: var(--dark-navy);
+    /* =========================================
+       6. FOOTER GRADASI (PEKAT KE CERAH)
+       ========================================= */
+    .app-footer {
+      background: var(--footer-grad);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+      border-top: 1.5px solid rgba(197, 160, 40, 0.65);
     }
   </style>
 </head>
 <body>
 
-  <!-- Overlay & Drawer Menu User -->
-  <div class="drawer-overlay" id="drawerOverlay"></div>
-  <aside class="drawer-panel" id="drawerPanel" aria-label="Menu Pengguna">
-    <div class="drawer-user-card">
-      <div class="user-row">
-        <div class="user-avatar" id="userAvatar">YS</div>
-        <div class="user-info">
-          <div class="user-name" id="userName">Tamu Offline</div>
-          <div class="user-handle" id="userHandle">@belum_masuk</div>
-        </div>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-badge">
+        <span>YSKR</span>
+        <span>UBT</span>
       </div>
-      <div class="level-meta">
-        <span id="userLevel">Level • Rank F</span>
-        <span id="userExp">520 / 1.500 EXP</span>
-      </div>
-      <div class="exp-bar-bg">
-        <div class="exp-bar-fill" id="expBarFill"></div>
-      </div>
+      <button type="button" class="menu-btn" id="btnMenu" aria-label="Menu">⋮</button>
     </div>
-    <div class="drawer-body">
-      Silakan masuk atau daftar untuk menyinkronkan progres, streak, dan EXP ke semua perangkat.
-    </div>
-    <button class="drawer-close-btn" id="btnCloseDrawer">Tutup Menu</button>
-  </aside>
 
-  <div class="app-shell">
-    <!-- Header Frosted Glass -->
-    <header class="app-header">
-      <button class="logo-menu-trigger" id="btnLogoMenu" aria-label="Buka menu pengguna">
-        <span class="logo-circle">
-          <img
-            src="assets/img/logoyskrubt_high.png"
-            alt="YSKR UBT"
-            onerror="this.style.display='none'"
-          />
-        </span>
-        <span class="dots-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="2.2"></circle>
-            <circle cx="12" cy="12" r="2.2"></circle>
-            <circle cx="12" cy="19" r="2.2"></circle>
-          </svg>
-        </span>
+    <div class="header-page-title" id="activePageTitle">KAMUS</div>
+
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span>Online</span>
+    </div>
+
+    <!-- Popover Pengaturan Tema / Mode Malam -->
+    <div class="settings-popover" id="settingsPopover">
+      <div class="settings-title">Mode Tampilan</div>
+      <button type="button" class="theme-option" data-mode="light">
+        <span>☀️ Terang (Manual)</span>
+        <span class="check"></span>
       </button>
+      <button type="button" class="theme-option" data-mode="dark">
+        <span>🌙 Malam (Manual)</span>
+        <span class="check"></span>
+      </button>
+      <button type="button" class="theme-option" data-mode="time">
+        <span>🕒 Ikuti Jam (18:00–06:00)</span>
+        <span class="check"></span>
+      </button>
+      <button type="button" class="theme-option" data-mode="system">
+        <span>📱 Ikuti Sistem HP</span>
+        <span class="check"></span>
+      </button>
+    </div>
+  </header>
 
-      <div class="conn-status" id="connStatus">
-        <span class="conn-dot"></span>
-        <span id="connText">Online</span>
-      </div>
-    </header>
-
-    <!-- Konten Utama (Scroll Manual) -->
-    <main class="main-scroll" id="mainScroll">
-      <section class="welcome-view" id="welcomeView">
-        <h1 class="welcome-title">Halo, mau belajar apa?</h1>
-      </section>
-
-      <section class="results-view" id="resultsView"></section>
-    </main>
-
-    <!-- Floating Menu (Bening + Tepi Emas) -->
-    <div class="sliding-menu-wrap">
-      <div class="sliding-menu" role="navigation" aria-label="Menu Awal">
-        <button class="pill-btn" id="btnMasuk">Masuk</button>
-        <button class="pill-btn" id="btnDaftar">Daftar</button>
-      </div>
+  <!-- KONTEN UTAMA -->
+  <main class="main-area">
+    <h1 class="hero-greeting">Halo, mau belajar apa?</h1>
+    <div class="auth-actions">
+      <button type="button" class="btn-pill-gold">Masuk</button>
+      <button type="button" class="btn-pill-gold">Daftar</button>
     </div>
 
-    <!-- Keypad Korea Mini (Offline, Tanpa API) -->
-    <div class="ko-keypad" id="koKeypad" aria-label="Keypad Huruf Korea">
-      <div class="ko-row">
-        <button class="ko-key" data-ch="ㅂ">ㅂ</button>
-        <button class="ko-key" data-ch="ㅈ">ㅈ</button>
-        <button class="ko-key" data-ch="ㄷ">ㄷ</button>
-        <button class="ko-key" data-ch="ㄱ">ㄱ</button>
-        <button class="ko-key" data-ch="ㅅ">ㅅ</button>
-        <button class="ko-key" data-ch="ㅛ">ㅛ</button>
-        <button class="ko-key" data-ch="ㅕ">ㅕ</button>
-        <button class="ko-key" data-ch="ㅑ">ㅑ</button>
-        <button class="ko-key" data-ch="ㅐ">ㅐ</button>
-        <button class="ko-key" data-ch="ㅔ">ㅔ</button>
-      </div>
-      <div class="ko-row">
-        <button class="ko-key" data-ch="ㅁ">ㅁ</button>
-        <button class="ko-key" data-ch="ㄴ">ㄴ</button>
-        <button class="ko-key" data-ch="ㅇ">ㅇ</button>
-        <button class="ko-key" data-ch="ㄹ">ㄹ</button>
-        <button class="ko-key" data-ch="ㅎ">ㅎ</button>
-        <button class="ko-key" data-ch="ㅗ">ㅗ</button>
-        <button class="ko-key" data-ch="ㅓ">ㅓ</button>
-        <button class="ko-key" data-ch="ㅏ">ㅏ</button>
-        <button class="ko-key" data-ch="ㅣ">ㅣ</button>
-      </div>
-      <div class="ko-row">
-        <button class="ko-key" data-ch="ㅋ">ㅋ</button>
-        <button class="ko-key" data-ch="ㅌ">ㅌ</button>
-        <button class="ko-key" data-ch="ㅊ">ㅊ</button>
-        <button class="ko-key" data-ch="ㅍ">ㅍ</button>
-        <button class="ko-key" data-ch="ㅠ">ㅠ</button>
-        <button class="ko-key" data-ch="ㅜ">ㅜ</button>
-        <button class="ko-key" data-ch="ㅡ">ㅡ</button>
-        <button class="ko-key action" id="koBackspace">⌫</button>
-      </div>
-      <div class="ko-row" style="margin-bottom:0;">
-        <button class="ko-key wide" data-ch=" ">Spasi</button>
-        <button class="ko-key wide" id="koEnter">↵ Baris</button>
-        <button class="ko-key action" id="koClose">Tutup</button>
-      </div>
+    <div class="result-preview" id="outputPreview">
+      Tekan tombol <strong>한</strong> sekali untuk mengaktifkan keypad Hangul, tekan lagi untuk menonaktifkannya. Tekan <strong>!?</strong> untuk angka &amp; tanda baca.
     </div>
+  </main>
 
-    <!-- Footer Blur Biru Muda Transparan + Input Bar Putih -->
-    <footer class="input-footer">
+  <!-- DOCK BAWAH: INPUT BAR DI ATAS, KEYPAD DI BAWAH -->
+  <div class="bottom-dock">
+    <div class="input-bar-wrap">
       <div class="input-bar">
-        <!-- Tombol Kiri: Ikon Keypad Korea -->
-        <button class="icon-btn keypad-btn" id="btnKoKeypad" title="Keypad Korea" aria-label="Buka keypad Korea">
-          한
-        </button>
-
-        <!-- Textarea: Enter = Ganti Baris -->
-        <textarea
+        <button type="button" class="btn-hangul-toggle active" id="btnHangulToggle" title="Aktif/Nonaktifkan Keypad Hangul">한</button>
+        <input
+          type="text"
           id="searchInput"
-          class="search-input"
-          rows="1"
-          placeholder="Cari kosakata atau tata bahasa..."
+          placeholder="Ketik kosakata Hangul..."
           autocomplete="off"
-        ></textarea>
-
-        <!-- Tombol Kanan: Kirim -->
-        <button class="icon-btn send-btn" id="btnSend" aria-label="Kirim">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="19" x2="12" y2="5"></line>
-            <polyline points="5 12 12 5 19 12"></polyline>
-          </svg>
-        </button>
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button type="button" class="btn-submit" id="btnSubmit" title="Cari">↑</button>
       </div>
-    </footer>
+    </div>
+
+    <!-- Keypad Hangul & Simbol (Tanpa tombol Tutup) -->
+    <div class="hangul-keyboard open" id="hangulKeyboard">
+      <div class="kb-row" id="kbRow1"></div>
+      <div class="kb-row" id="kbRow2"></div>
+      <div class="kb-row" id="kbRow3"></div>
+      <div class="kb-row">
+        <button type="button" class="kb-key" id="btnShift" title="Konsonan Ganda / Shift">⇧</button>
+        <button type="button" class="kb-key symbol-toggle" id="btnSymbolToggle" title="Angka &amp; Tanda Baca">!?</button>
+        <button type="button" class="kb-key wide" data-action="space">Spasi</button>
+        <button type="button" class="kb-key action-navy" data-action="backspace" title="Hapus">⌫</button>
+        <button type="button" class="kb-key action-navy" data-action="enter" title="Enter">↵</button>
+      </div>
+    </div>
   </div>
+
+  <!-- FOOTER GRADASI PEKAT KE CERAH -->
+  <footer class="app-footer">
+    YSKR Creative Education | YSKR - Mandiri | 2026
+  </footer>
 
   <script>
     $(function () {
-      // === 1. STATUS ONLINE / OFFLINE ===
-      function updateConnStatus() {
-        const isOnline = navigator.onLine;
-        $('#connStatus').toggleClass('offline', !isOnline);
-        $('#connText').text(isOnline ? 'Online' : 'Offline');
-      }
-      updateConnStatus();
-      window.addEventListener('online', updateConnStatus);
-      window.addEventListener('offline', updateConnStatus);
+      /* =======================================================
+         A. SISTEM MODE MALAM (MANUAL / JAM / SISTEM)
+         ======================================================= */
+      const THEME_KEY = 'yskr_theme_mode';
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-      // === 2. DRAWER MENU PROFIL USER ===
-      function openDrawer() {
-        $('#drawerOverlay').fadeIn(180);
-        $('#drawerPanel').addClass('open');
-      }
-      function closeDrawer() {
-        $('#drawerPanel').removeClass('open');
-        $('#drawerOverlay').fadeOut(180);
-      }
-      $('#btnLogoMenu').on('click', openDrawer);
-      $('#btnCloseDrawer, #drawerOverlay').on('click', closeDrawer);
+      function applyTheme(mode) {
+        localStorage.setItem(THEME_KEY, mode);
+        let resolved = 'light';
 
-      // === 3. AUTO-RESIZE TEXTAREA (Enter = Ganti Baris, bukan kirim) ===
-      const $input = $('#searchInput');
-      function autoResize() {
-        $input.css('height', 'auto');
-        const nextH = Math.min($input[0].scrollHeight, 100);
-        $input.css('height', nextH + 'px');
-      }
-      $input.on('input', autoResize);
-
-      // === 4. KEYPAD KOREA MINI (OFFLINE) ===
-      $('#btnKoKeypad').on('click', function () {
-        const isOpen = $('#koKeypad').toggleClass('open').hasClass('open');
-        $(this).toggleClass('active', isOpen);
-      });
-      $('#koClose').on('click', function () {
-        $('#koKeypad').removeClass('open');
-        $('#btnKoKeypad').removeClass('active');
-      });
-      $('.ko-key[data-ch]').on('click', function () {
-        const ch = $(this).data('ch');
-        $input.val($input.val() + ch).trigger('input').focus();
-      });
-      $('#koBackspace').on('click', function () {
-        const val = $input.val();
-        $input.val(val.slice(0, -1)).trigger('input').focus();
-      });
-      $('#koEnter').on('click', function () {
-        $input.val($input.val() + '\n').trigger('input').focus();
-      });
-
-      // === 5. PENCARIAN (Hanya lewat tombol Kirim kanan) ===
-      const dummyKamus = [
-        { word: '먹다', pron: '[먹따]', type: 'Kosakata', meaning: 'makan' },
-        { word: '보다', pron: '[보다]', type: 'Kosakata', meaning: 'melihat, menonton' },
-        { word: '-이/가', pron: '', type: 'Tata Bahasa', meaning: 'penanda subjek kalimat' }
-      ];
-
-      function lakukanPencarian() {
-        const q = $input.val().trim().toLowerCase();
-        if (!q) {
-          $('#resultsView').hide().empty();
-          $('#welcomeView').css('display', 'flex');
-          return;
+        if (mode === 'dark') {
+          resolved = 'dark';
+        } else if (mode === 'time') {
+          const hour = new Date().getHours();
+          resolved = (hour >= 18 || hour < 6) ? 'dark' : 'light';
+        } else if (mode === 'system') {
+          resolved = systemDarkQuery.matches ? 'dark' : 'light';
         }
 
-        const hasil = dummyKamus.filter(item =>
-          item.word.toLowerCase().includes(q) ||
-          item.meaning.toLowerCase().includes(q) ||
-          item.type.toLowerCase().includes(q)
-        );
-
-        $('#welcomeView').hide();
-        const $res = $('#resultsView').empty().css('display', 'flex');
-
-        if (hasil.length === 0) {
-          $res.append(`
-            <div class="result-card" style="text-align:center; color:#64748B;">
-              Tidak ditemukan hasil untuk "<strong>${$('<div>').text(q).html()}</strong>".
-            </div>
-          `);
-        } else {
-          hasil.forEach(item => {
-            $res.append(`
-              <div class="result-card">
-                <div class="result-top">
-                  <div>
-                    <span class="result-word">${item.word}</span>
-                    ${item.pron ? `<span class="result-pron">${item.pron}</span>` : ''}
-                  </div>
-                  <span class="result-badge">${item.type}</span>
-                </div>
-                <div class="result-meaning">${item.meaning}</div>
-              </div>
-            `);
-          });
-        }
-
-        document.getElementById('mainScroll').scrollTop = 0;
+        $('html').attr('data-theme', resolved);
+        $('.theme-option').removeClass('active').find('.check').text('');
+        $(`.theme-option[data-mode="${mode}"]`).addClass('active').find('.check').text('✓');
       }
 
-      $('#btnSend').on('click', lakukanPencarian);
+      const savedMode = localStorage.getItem(THEME_KEY) || 'system';
+      applyTheme(savedMode);
 
-      // === 6. FLOATING MENU (Masuk & Daftar) ===
-      $('.pill-btn').on('click', function () {
-        const $btn = $(this);
-        $btn.addClass('is-active');
-        setTimeout(() => {
-          $btn.removeClass('is-active');
-          if ($btn.attr('id') === 'btnMasuk') {
-            window.location.href = 'login.html?tab=masuk';
+      systemDarkQuery.addEventListener('change', () => {
+        if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') {
+          applyTheme('system');
+        }
+      });
+
+      $('#btnMenu').on('click', function (e) {
+        e.stopPropagation();
+        $('#settingsPopover').toggleClass('open');
+      });
+
+      $(document).on('click', function (e) {
+        if (!$(e.target).closest('#settingsPopover, #btnMenu').length) {
+          $('#settingsPopover').removeClass('open');
+        }
+      });
+
+      $('.theme-option').on('click', function () {
+        applyTheme($(this).data('mode'));
+        $('#settingsPopover').removeClass('open');
+      });
+
+      /* =======================================================
+         B. KOMPOSER HANGUL (2-BEOLSIK UNICODE RESMI)
+         ======================================================= */
+      const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+      const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+      const VOWEL_COMBINE = {
+        'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ',
+        'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ',
+        'ㅡㅣ': 'ㅢ'
+      };
+
+      const JONG_COMBINE = {
+        'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ',
+        'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ',
+        'ㅂㅅ': 'ㅄ'
+      };
+
+      const JONG_SPLIT = {
+        'ㄳ': ['ㄱ','ㅅ'], 'ㄵ': ['ㄴ','ㅈ'], 'ㄶ': ['ㄴ','ㅎ'],
+        'ㄺ': ['ㄹ','ㄱ'], 'ㄻ': ['ㄹ','ㅁ'], 'ㄼ': ['ㄹ','ㅂ'], 'ㄽ': ['ㄹ','ㅅ'],
+        'ㄾ': ['ㄹ','ㅌ'], 'ㄿ': ['ㄹ','ㅍ'], 'ㅀ': ['ㄹ','ㅎ'], 'ㅄ': ['ㅂ','ㅅ']
+      };
+
+      function composeSyllable(cho, jung, jong = '') {
+        const c = CHO.indexOf(cho);
+        const v = JUNG.indexOf(jung);
+        const t = JONG.indexOf(jong);
+        return String.fromCharCode(0xAC00 + (c * 21 + v) * 28 + t);
+      }
+
+      function decomposeLast(str) {
+        if (!str) return null;
+        const code = str.charCodeAt(str.length - 1);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const offset = code - 0xAC00;
+          const jong = offset % 28;
+          const jung = ((offset - jong) / 28) % 21;
+          const cho = Math.floor(((offset - jong) / 28) / 21);
+          return { type: 'syllable', cho: CHO[cho], jung: JUNG[jung], jong: JONG[jong] };
+        }
+        const ch = str[str.length - 1];
+        if (CHO.includes(ch)) return { type: 'cho', cho: ch };
+        if (JUNG.includes(ch)) return { type: 'jung', jung: ch };
+        return { type: 'other', ch };
+      }
+
+      function insertJamo(str, jamo) {
+        const isCho = CHO.includes(jamo);
+        const isJung = JUNG.includes(jamo);
+        const last = decomposeLast(str);
+        const head = str.slice(0, -1);
+
+        if (!last) return jamo;
+
+        if (last.type === 'cho' && isJung) {
+          return head + composeSyllable(last.cho, jamo);
+        }
+
+        if (last.type === 'syllable') {
+          if (!last.jong) {
+            if (isJung && VOWEL_COMBINE[last.jung + jamo]) {
+              return head + composeSyllable(last.cho, VOWEL_COMBINE[last.jung + jamo]);
+            }
+            if (isCho && JONG.includes(jamo)) {
+              return head + composeSyllable(last.cho, last.jung, jamo);
+            }
           } else {
-            window.location.href = 'login.html?tab=daftar';
+            if (isCho && JONG_COMBINE[last.jong + jamo]) {
+              return head + composeSyllable(last.cho, last.jung, JONG_COMBINE[last.jong + jamo]);
+            }
+            if (isJung) {
+              if (JONG_SPLIT[last.jong]) {
+                const [keep, move] = JONG_SPLIT[last.jong];
+                return head + composeSyllable(last.cho, last.jung, keep) + composeSyllable(move, jamo);
+              } else {
+                return head + composeSyllable(last.cho, last.jung) + composeSyllable(last.jong, jamo);
+              }
+            }
           }
-        }, 140);
+        }
+        return str + jamo;
+      }
+
+      function backspaceJamo(str) {
+        if (!str) return '';
+        const last = decomposeLast(str);
+        const head = str.slice(0, -1);
+        if (last && last.type === 'syllable') {
+          if (last.jong) {
+            if (JONG_SPLIT[last.jong]) {
+              return head + composeSyllable(last.cho, last.jung, JONG_SPLIT[last.jong][0]);
+            }
+            return head + composeSyllable(last.cho, last.jung);
+          }
+          return head + last.cho;
+        }
+        return head;
+      }
+
+      /* =======================================================
+         C. RENDER KEYPAD (HANGUL / ANGKA & TANDA BACA)
+         ======================================================= */
+      let isHangulMode = true;   // Toggle keypad Hangul via tombol 한
+      let isSymbolMode = false;  // Toggle angka & tanda baca via tombol !?
+      let isShifted = false;
+
+      const ROW1_NORMAL = ['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'];
+      const ROW1_SHIFT  = ['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'];
+      const ROW2_HANGUL = ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'];
+      const ROW3_HANGUL = ['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ'];
+
+      const ROW1_NUM    = ['1','2','3','4','5','6','7','8','9','0'];
+      const ROW2_SYM    = ['!','?','.',',','-','/','(',')',':',';'];
+      const ROW3_SYM    = ['~','@','#','%','&','+','=','"',"'"];
+
+      function renderKeyboard() {
+        if (isSymbolMode) {
+          $('#kbRow1').html(ROW1_NUM.map(k => `<button type="button" class="kb-key" data-char="${k}">${k}</button>`).join(''));
+          $('#kbRow2').html(ROW2_SYM.map(k => `<button type="button" class="kb-key" data-char="${k}">${k}</button>`).join(''));
+          $('#kbRow3').html(ROW3_SYM.map(k => `<button type="button" class="kb-key" data-char="${k}">${k}</button>`).join(''));
+          $('#btnShift').css('opacity', 0.35).prop('disabled', true);
+          $('#btnSymbolToggle').addClass('active').text('한');
+        } else {
+          const r1 = isShifted ? ROW1_SHIFT : ROW1_NORMAL;
+          $('#kbRow1').html(r1.map(k => `<button type="button" class="kb-key" data-jamo="${k}">${k}</button>`).join(''));
+          $('#kbRow2').html(ROW2_HANGUL.map(k => `<button type="button" class="kb-key" data-jamo="${k}">${k}</button>`).join(''));
+          $('#kbRow3').html(ROW3_HANGUL.map(k => `<button type="button" class="kb-key" data-jamo="${k}">${k}</button>`).join(''));
+          $('#btnShift').css('opacity', 1).prop('disabled', false).toggleClass('shift-active', isShifted);
+          $('#btnSymbolToggle').removeClass('active').text('!?');
+        }
+      }
+
+      function setHangulMode(enabled) {
+        isHangulMode = enabled;
+        const $input = $('#searchInput');
+        $('#btnHangulToggle').toggleClass('active', enabled);
+
+        if (enabled) {
+          // Aktifkan keypad Hangul & blokir keyboard bawaan HP
+          $input.attr({ readonly: 'readonly', inputmode: 'none' }).blur();
+          $('#hangulKeyboard').addClass('open');
+        } else {
+          // Nonaktifkan keypad Hangul & izinkan keyboard bawaan HP
+          isSymbolMode = false;
+          renderKeyboard();
+          $input.removeAttr('readonly').attr('inputmode', 'text');
+          $('#hangulKeyboard').removeClass('open');
+          $input.focus();
+        }
+      }
+
+      function submitSearch() {
+        const q = $('#searchInput').val().trim();
+        if (!q) return;
+        $('#outputPreview').html(`Mencari di database offline untuk: <strong>${q}</strong>`);
+      }
+
+      renderKeyboard();
+      setHangulMode(true);
+
+      // Tekan ke-1 aktif, tekan ke-2 nonaktif
+      $('#btnHangulToggle').on('click', function () {
+        setHangulMode(!isHangulMode);
       });
+
+      $('#searchInput').on('click focus', function () {
+        if (isHangulMode) {
+          $(this).blur();
+          $('#hangulKeyboard').addClass('open');
+        }
+      });
+
+      $('#btnShift').on('click', function () {
+        if (isSymbolMode) return;
+        isShifted = !isShifted;
+        renderKeyboard();
+      });
+
+      // Toggle angka & tanda baca
+      $('#btnSymbolToggle').on('click', function () {
+        isSymbolMode = !isSymbolMode;
+        isShifted = false;
+        renderKeyboard();
+      });
+
+      // Input huruf Hangul (digaungkan lewat komposer Unicode)
+      $('#hangulKeyboard').on('click', '.kb-key[data-jamo]', function () {
+        const jamo = $(this).data('jamo');
+        const current = $('#searchInput').val();
+        $('#searchInput').val(insertJamo(current, jamo));
+        if (isShifted) {
+          isShifted = false;
+          renderKeyboard();
+        }
+      });
+
+      // Input angka & tanda baca langsung
+      $('#hangulKeyboard').on('click', '.kb-key[data-char]', function () {
+        const ch = $(this).data('char');
+        const $input = $('#searchInput');
+        $input.val($input.val() + ch);
+      });
+
+      // Tombol aksi: Spasi, Backspace, Enter (↵)
+      $('#hangulKeyboard').on('click', '.kb-key[data-action]', function () {
+        const action = $(this).data('action');
+        const $input = $('#searchInput');
+        if (action === 'space') {
+          $input.val($input.val() + ' ');
+        } else if (action === 'backspace') {
+          $input.val(backspaceJamo($input.val()));
+        } else if (action === 'enter') {
+          submitSearch();
+        }
+      });
+
+      $('#btnSubmit').on('click', submitSearch);
     });
   </script>
 </body>
