@@ -17,10 +17,17 @@
       --bg-page-top: #FFFFFF;
       --bg-shell: #FFFFFF;
       --header-bg: rgba(255, 255, 255, 0.65);
-      --footer-bg: rgba(190, 210, 245, 0.42);
       --keypad-bg: rgba(244, 246, 250, 0.96);
       --key-bg: #FFFFFF;
       --logo-size: 42px;
+      /* Gradasi dasar 25% bawah - Mode Terang (Palet Biru) */
+      --bottom-glow: linear-gradient(
+        to top,
+        rgba(13, 34, 86, 0.55) 0%,
+        rgba(37, 83, 179, 0.24) 45%,
+        rgba(190, 210, 245, 0.08) 78%,
+        rgba(255, 255, 255, 0) 100%
+      );
     }
 
     [data-theme="dark"] {
@@ -31,9 +38,16 @@
       --charcoal: #E2E8F0;
       --light-gold: rgba(197, 160, 40, 0.16);
       --header-bg: rgba(7, 20, 58, 0.78);
-      --footer-bg: rgba(7, 20, 58, 0.68);
       --keypad-bg: rgba(11, 20, 44, 0.98);
       --key-bg: #17264D;
+      /* Gradasi dasar 25% bawah - Mode Gelap (Palet Emas) */
+      --bottom-glow: linear-gradient(
+        to top,
+        rgba(197, 160, 40, 0.42) 0%,
+        rgba(197, 160, 40, 0.18) 45%,
+        rgba(197, 160, 40, 0.05) 78%,
+        rgba(11, 20, 44, 0) 100%
+      );
     }
 
     * {
@@ -71,6 +85,20 @@
       transition: background 0.25s ease;
     }
 
+    /* Lapisan gradasi dasar setinggi ~25% dari batas bawah layar */
+    .app-shell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 25%;
+      background: var(--bottom-glow);
+      pointer-events: none;
+      z-index: 10;
+      transition: background 0.3s ease;
+    }
+
     /* === HEADER FROSTED GLASS === */
     .app-header {
       position: relative;
@@ -82,6 +110,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: var(--header-bg);
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -93,7 +122,7 @@
       align-items: center;
       gap: 2px;
       height: var(--logo-size);
-      padding: 0 8px 0 0;
+      padding: 0 6px 0 0;
       background: transparent;
       border: none;
       cursor: pointer;
@@ -133,6 +162,51 @@
 
     [data-theme="dark"] .dots-icon { color: var(--metallic-gold); }
 
+    /* Judul Halaman di Tengah Header */
+    .header-title {
+      flex: 1;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--deep-navy);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-theme="dark"] .header-title { color: #FAF6E8; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Tombol Bulan Sabit Vektor (Tanpa Warna Isi) */
+    .moon-toggle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #64748B; /* Abu-abu saat Mode Terang */
+      transition: color 0.25s ease, filter 0.25s ease, transform 0.15s ease;
+    }
+
+    .moon-toggle-btn:active { transform: scale(0.88); }
+
+    [data-theme="dark"] .moon-toggle-btn {
+      color: #C5A028; /* Nyala Emas saat Mode Gelap */
+      filter: drop-shadow(0 0 6px rgba(197, 160, 40, 0.78));
+    }
+
     .conn-status {
       display: inline-flex;
       align-items: center;
@@ -161,7 +235,7 @@
 
     .conn-status.offline .conn-dot { background: #94A3B8; }
 
-    /* === DRAWER MENU SAMPING (PROFIL USER + SETTING MODE GELAP) === */
+    /* === DRAWER MENU SAMPING === */
     .drawer-overlay {
       display: none;
       position: fixed;
@@ -325,6 +399,8 @@
 
     /* === AREA KONTEN TENGAH === */
     .main-scroll {
+      position: relative;
+      z-index: 20;
       flex: 1;
       width: 100%;
       overflow-y: auto;
@@ -417,6 +493,7 @@
 
     /* === FLOATING MENU === */
     .sliding-menu-wrap {
+      position: relative;
       flex-shrink: 0;
       padding: 4px 14px 6px;
       background: transparent;
@@ -441,7 +518,7 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      background: transparent;
+      background: rgba(255, 255, 255, 0.16);
       color: var(--deep-navy);
       border: 1.5px solid var(--metallic-gold);
       backdrop-filter: blur(8px);
@@ -449,7 +526,10 @@
       transition: background 0.18s ease, transform 0.12s ease;
     }
 
-    [data-theme="dark"] .pill-btn { color: #F1F5F9; }
+    [data-theme="dark"] .pill-btn {
+      color: #F1F5F9;
+      background: rgba(11, 20, 44, 0.25);
+    }
 
     .pill-btn:hover,
     .pill-btn:active,
@@ -458,15 +538,16 @@
       transform: scale(0.96);
     }
 
-    /* === FOOTER BLUR BIRU MUDA TRANSPARAN + INPUT BAR PUTIH === */
+    /* === FOOTER TRANSPARAN BLUR (GRADASI BERASAL DARI .app-shell::after) === */
     .input-footer {
+      position: relative;
       flex-shrink: 0;
       width: 100%;
-      padding: 8px 12px 12px;
-      background: var(--footer-bg);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border-top: 1px solid rgba(13, 34, 86, 0.12);
+      padding: 8px 12px 14px;
+      background: transparent;
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-top: none;
       z-index: 30;
     }
 
@@ -478,7 +559,7 @@
       border-radius: 24px;
       background: var(--key-bg);
       border: 1px solid var(--soft-border);
-      box-shadow: 0 4px 16px rgba(13, 34, 86, 0.10);
+      box-shadow: 0 6px 22px rgba(13, 34, 86, 0.16);
     }
 
     .icon-btn {
@@ -538,8 +619,9 @@
 
     .send-btn:hover { background: var(--dark-navy); }
 
-    /* === KEYPAD KOREA MINI (DI BAWAH INPUT BAR) === */
+    /* === KEYPAD KOREA MINI === */
     .ko-keypad {
+      position: relative;
       display: none;
       flex-shrink: 0;
       background: var(--keypad-bg);
@@ -642,12 +724,11 @@
     <div class="drawer-body">
       Silakan masuk atau daftar untuk menyinkronkan progres, streak, dan EXP ke semua perangkat.
 
-      <!-- Setting Mode Gelap di Menu Utama -->
       <div class="drawer-setting-group">
         <div class="drawer-setting-title">Setting • Tampilan</div>
-        <button type="button" class="theme-btn" data-mode="light"><span>☀️ Terang</span><span class="chk"></span></button>
-        <button type="button" class="theme-btn" data-mode="dark"><span>🌙 Gelap</span><span class="chk"></span></button>
-        <button type="button" class="theme-btn" data-mode="system"><span>📱 Ikuti Sistem HP</span><span class="chk"></span></button>
+        <button type="button" class="theme-btn" data-mode="light"><span>Terang</span><span class="chk"></span></button>
+        <button type="button" class="theme-btn" data-mode="dark"><span>Gelap</span><span class="chk"></span></button>
+        <button type="button" class="theme-btn" data-mode="system"><span>Ikuti Sistem HP</span><span class="chk"></span></button>
       </div>
     </div>
 
@@ -674,9 +755,21 @@
         </span>
       </button>
 
-      <div class="conn-status" id="connStatus">
-        <span class="conn-dot"></span>
-        <span id="connText">Online</span>
+      <!-- Judul Halaman -->
+      <div class="header-title" id="pageTitle">KAMUS</div>
+
+      <!-- Kanan: Ikon Bulan Sabit + Status Online/Offline -->
+      <div class="header-right">
+        <button type="button" class="moon-toggle-btn" id="btnMoonToggle" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap atau Terang">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <div class="conn-status" id="connStatus">
+          <span class="conn-dot"></span>
+          <span id="connText">Online</span>
+        </div>
       </div>
     </header>
 
@@ -696,7 +789,7 @@
       </div>
     </div>
 
-    <!-- Footer Blur Biru Muda Transparan + Input Bar Putih -->
+    <!-- Footer Transparan Blur -->
     <footer class="input-footer">
       <div class="input-bar">
         <button class="icon-btn keypad-btn" id="btnKoKeypad" title="Keypad Korea" aria-label="Buka keypad Korea">한</button>
@@ -757,6 +850,7 @@
 
       const THEME_KEY = 'yskr_theme_mode';
       const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
       function applyTheme(mode) {
         localStorage.setItem(THEME_KEY, mode);
         const resolved = mode === 'dark' ? 'dark' : (mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : 'light');
@@ -764,12 +858,20 @@
         $('.theme-btn').removeClass('active').find('.chk').text('');
         $(`.theme-btn[data-mode="${mode}"]`).addClass('active').find('.chk').text('✓');
       }
+
       applyTheme(localStorage.getItem(THEME_KEY) || 'system');
       systemDark.addEventListener('change', () => {
         if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
       });
+
       $('.theme-btn').on('click', function () {
         applyTheme($(this).data('mode'));
+      });
+
+      // Toggle cepat via ikon Bulan Sabit di header
+      $('#btnMoonToggle').on('click', function () {
+        const current = $('html').attr('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
       });
 
       // === 3. AUTO-RESIZE TEXTAREA ===
